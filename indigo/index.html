@@ -43,6 +43,13 @@ h1 span{color:var(--orange)}.intro p{margin:11px 0 0;color:var(--mut)}
 @media(max-width:420px){main{padding:20px 12px}.top{padding:0 12px}.scene-title{display:none}.scene-top{justify-content:flex-end}.scene-bottom>span,#reset-view{font-size:.74rem}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 .unavailable{display:grid!important;place-items:center;text-align:center;padding:40px;color:#dde3ea}
+.drawer-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:5px;margin:4px 0;padding:4px;border:1px solid transparent;border-radius:6px;font-size:.84rem}
+.drawer-row>span{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.drawer-row button{padding:4px 5px;font-size:.81rem}.drawer-row[data-open=true]{background:#293641;border-color:#63788a}
+.drawer-row.drop-ready{border-color:#a1e1b5;background:#334c42}
+.paper-ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(12px,12px);background:#e7e7e1;color:#20262e;border:2px solid #5d788f;border-radius:5px;padding:5px 9px;box-shadow:0 3px 8px #0006;font-size:.875rem;font-weight:700}
+.paper-ghost[data-ready=true]{border-color:#3b8c63}
+.access button.jammed,.pin.jammed{color:#ffcc9b;border-color:#f3a65e}.pin.jammed b{background:#f3a65e}
 </style>
 </head>
 <body>
@@ -60,6 +67,8 @@ h1 span{color:var(--orange)}.intro p{margin:11px 0 0;color:var(--mut)}
 <button class="pin" data-station="stack" type="button"><b></b><span>Stacker</span></button>
 <button class="pin" data-station="ink" type="button"><b></b><span>Ink cabinet</span></button>
 <button class="pin" data-station="paper" type="button"><b></b><span>Paper feeder</span></button>
+<button class="pin" data-station="feed" type="button" hidden><b></b><span>Feed bridge</span></button>
+<button class="pin" data-station="output" type="button" hidden><b></b><span>Output bridge</span></button>
 </div>
 <div class="scene-bottom"><span id="scene-hint">Drag to orbit · Scroll or pinch to zoom</span><button type="button" id="reset-view">Reset view</button></div>
 </section>
@@ -69,12 +78,12 @@ h1 span{color:var(--orange)}.intro p{margin:11px 0 0;color:var(--mut)}
 <div class="supplies" aria-label="Consumables">
 <div class="ink-head"><span>ElectroInk</span><strong>CMYK</strong></div>
 <div class="ink-meters">
-<div><label>C <b id="cyan-value">24%</b></label><div class="meter"><i id="cyan-bar" style="--fill:#29b8d9"></i></div></div>
-<div><label>M <b id="magenta-value">60%</b></label><div class="meter"><i id="magenta-bar" style="--fill:#e85d9a"></i></div></div>
-<div><label>Y <b id="yellow-value">72%</b></label><div class="meter"><i id="yellow-bar" style="--fill:#e9bc48"></i></div></div>
-<div><label>K <b id="black-value">86%</b></label><div class="meter"><i id="black-bar" style="--fill:#b8bbcb"></i></div></div>
+<div><label>C <b id="cyan-value">100%</b></label><div class="meter"><i id="cyan-bar" style="--fill:#29b8d9"></i></div></div>
+<div><label>M <b id="magenta-value">100%</b></label><div class="meter"><i id="magenta-bar" style="--fill:#e85d9a"></i></div></div>
+<div><label>Y <b id="yellow-value">100%</b></label><div class="meter"><i id="yellow-bar" style="--fill:#e9bc48"></i></div></div>
+<div><label>K <b id="black-value">100%</b></label><div class="meter"><i id="black-bar" style="--fill:#b8bbcb"></i></div></div>
 </div>
-<div class="media"><div><span>Paper</span><strong id="paper-count">38 / 60</strong></div><div><span>Stacker</span><strong id="stack-count">0 / 32</strong></div></div>
+<div class="media"><div><span>Paper</span><strong id="paper-count">38 / 600</strong></div><div><span>Stacker</span><strong id="stack-count">0 / 450</strong></div></div>
 </div>
 <div id="station" class="station" hidden></div>
 <div class="actions"><p id="message" role="status">Start the job. Use the labeled doors to service the press.</p><button id="run" type="button">Start printing</button></div>
@@ -235,7 +244,7 @@ function buildPress(scene) {
   box(2.68,0.12,0.40,steel,0.32,0.35,0.92,inkBay);
   box(2.68,0.09,0.40,black,0.32,1.45,0.92,inkBay);
   const cartridges = inkMaterials.map((mat,i)=>{
-    const module = tag(new T.Group(),'ink'); inkBay.add(module);
+    const module = new T.Group();module.userData.action={type:'ink',index:i};inkBay.add(module);
     module.position.set(-0.63+i*0.61,0.77,0.84);
     box(0.51,0.68,0.24,black,0,0,0,module);
     box(0.39,0.48,0.12,mat,0,0,0.15,module);
@@ -277,29 +286,32 @@ function buildPress(scene) {
   // Feeder cabinet with blue drawer pulls, including the sliding paper drawer.
   const feedX=3.67;
   box(2.12,0.22,2.10,black,feedX,0.24,-0.07);feet(feedX,2.12,2.10);
-  box(2.09,1.63,1.98,graphite,feedX,1.07,-0.11);
+  box(2.09,1.63,1.79,graphite,feedX,1.07,-0.205);
+  box(1.75,1.54,0.02,black,feedX+0.12,1.09,0.73);
   box(2.19,0.15,2.07,charcoal,feedX,1.93,-0.07);
   box(0.24,1.75,0.17,silver,feedX-0.93,1.08,0.95);
   box(1.41,0.14,0.96,steel,feedX,2.047,-0.16);
   box(1.57,0.11,0.24,black,feedX,2.09,-0.69);
   box(1.28,0.09,0.17,charcoal,feedX,2.15,-0.33);
   const feedRoll=cyl(0.077,0.077,1.10,steel,feedX,2.13,-0.44);feedRoll.rotation.z=Math.PI/2;
-  for(let i=0;i<4;i++){
-    const y=0.48+i*0.38;
-    if(i===2)continue;
-    const drawer=tag(new T.Group(),'paper');model.add(drawer);
-    box(1.76,0.352,0.14,graphite,feedX+0.12,y,0.94,drawer);
-    grip(feedX+0.12,y+0.014,1.029,drawer,0.72,0.115);
-  }
-  box(1.75,0.34,0.025,black,feedX+0.12,1.24,0.913);
-  const paperDrawer=tag(new T.Group(),'paper');paperDrawer.position.set(feedX+0.12,1.24,0.92);model.add(paperDrawer);
-  box(1.76,0.35,0.14,graphite,0,0,0,paperDrawer);
-  grip(0,0.012,0.089,paperDrawer,0.72,0.115);
-  box(1.63,0.06,0.91,steel,0,-0.122,-0.48,paperDrawer);
-  for(const x of [-0.78,0.78]) box(0.065,0.16,0.88,graphite,x,-0.045,-0.48,paperDrawer);
+  const drawers=Array.from({length:4},(_,index)=>{
+    const drawer=new T.Group();
+    drawer.userData.action={type:'drawer',index};
+    drawer.position.set(feedX+0.12,1.62-index*0.38,0.92);model.add(drawer);
+    box(1.76,0.35,0.14,graphite,0,0,0,drawer);
+    grip(0,0.012,0.089,drawer,0.72,0.115);
+    textPlane(.18,.13,-.69,.005,.078,(g,w,h)=>{
+      g.fillStyle='#e4edf6';g.textAlign='center';g.font='bold 155px system-ui';
+      g.fillText(String(index+1),w/2,h*.72);
+    },drawer);
+    const trayMaterial=steel.clone();
+    box(1.63,0.06,0.99,trayMaterial,0,-0.122,-0.48,drawer);
+    for(const x of [-0.78,0.78]) box(0.065,0.16,0.96,graphite,x,-0.045,-0.48,drawer);
+    return {drawer,trayMaterial};
+  });
   rearPanel(feedX,1.10,1.90,1.54,-1.115);
   box(0.92,0.18,1.25,graphite,2.23,1.82,-0.14);
-  box(0.78,0.15,0.23,black,2.23,1.95,-0.53);
+
 
   // Output bridge and stacker with a tinted viewing window.
   const stackX=-4.03;
@@ -322,8 +334,38 @@ function buildPress(scene) {
   pane.castShadow=false;pane.receiveShadow=false;
   grip(1.30,0.67,0.082,stackDoor,0.45,0.108);
   box(1.24,0.21,1.05,graphite,-2.44,1.90,-0.28);
-  box(1.24,0.055,0.81,steel,-2.44,2.03,-0.28);
+
   rearPanel(stackX,1.11,1.90,1.60,-1.18);
+
+  function bridge(id,x,w,y){
+    const bay=tag(new T.Group(),id);model.add(bay);
+    box(w,.06,.76,black,x,y-.06,-.28,bay);
+    for(let i=0;i<4;i++){
+      const roller=cyl(.039,.039,w*.87,steel,x,y-.016,-.57+i*.19,bay,12);
+      roller.rotation.z=Math.PI/2;
+    }
+    const lid=tag(new T.Group(),id);lid.position.set(x,y+.025,-.69);model.add(lid);
+    box(w,.066,.82,steel,0,0,.40,lid);
+    grip(0,.012,.83,lid,w*.55,.065);
+    const sheet=new T.Group();sheet.userData.action={type:'jam',station:id};
+    sheet.position.set(x,y+.08,-.24);model.add(sheet);sheet.visible=false;
+    box(w*.66,.025,.29,white,0,.045,-.10,sheet).rotation.x=-.33;
+    box(w*.66,.025,.25,white,.015,.08,.125,sheet).rotation.x=.66;
+    const signal=new T.MeshBasicMaterial({color:0x395263});
+    box(.11,.067,.043,signal,.25,.015,.825,lid);
+    return {id,lid,sheet,signal};
+  }
+  const bridges=[bridge('feed',2.23,.91,2.01),bridge('output',-2.44,1.24,2.05)];
+  const pallet=box(1.62,.16,1.44,graphite,6.05,.13,.28);
+  pallet.castShadow=true;
+  for(const x of [5.38,6.05,6.71])box(.15,.10,1.35,black,x,.055,.28);
+  for(const [x,z,height] of [[5.74,.63,.43],[6.39,.68,.30],[6.11,-.18,.62]]){
+    const pile=new T.Group();pile.userData.action={type:'stock'};model.add(pile);
+    for(let i=0;i<Math.round(height/.033);i++){
+      box(.67+(i%3-1)*.014,.031,.61,white,x+(i%3-1)*.009,.225+i*.033,z,pile,0);
+    }
+    box(.69,.082,.62,silver,x,.34,z,pile,0);
+  }
 
   const pageArt = document.createElement('canvas');pageArt.width=512;pageArt.height=320;
   const art=pageArt.getContext('2d');
@@ -342,15 +384,15 @@ function buildPress(scene) {
     const page=mesh(new T.PlaneGeometry(w,d),printMaterial,0,0,0,parent);
     page.rotation.x=-Math.PI/2;page.castShadow=false;return page;
   }
-  function sheets(w,d,x,y,z,parent,printed) {
+  function sheets(w,d,x,y,z,parent,printed,spacing=.012) {
     const group = new T.Group();group.position.set(x,y,z);parent.add(group);
     const layers=[];
-    for(let i=0;i<20;i++)layers.push(box(w+(i%3-1)*0.015,0.013,d,white,0,i*0.012,0,group,0));
+    for(let i=0;i<20;i++)layers.push(box(w+(i%3-1)*0.015,spacing+.001,d,white,0,i*spacing,0,group,0));
     const top=printed?printPage(w,d,group):null;
-    return {layers,top};
+    return {layers,top,spacing};
   }
-  const paperSheets=sheets(1.24,0.65,0,-0.082,-0.47,paperDrawer,false);
-  const printedSheets=sheets(1.20,0.53,stackX-0.13,0.415,0.645,model,true);
+  const paperSheets=drawers.map(({drawer})=>sheets(1.24,0.65,0,-0.082,-0.43,drawer,false));
+  const printedSheets=sheets(1.20,0.53,stackX-0.13,0.415,0.645,model,true,.045);
   const flying = new T.Group();flying.visible=false;model.add(flying);printPage(0.90,0.63,flying);
   const lift = new T.Group();lift.visible=false;model.add(lift);printPage(1.12,0.57,lift);
   const beaconBase=cyl(.076,.076,.06,steel,1.39,3.13,-0.69);
@@ -358,28 +400,40 @@ function buildPress(scene) {
   const beacon=cyl(.066,.077,.14,material(0xa3bdad,{emissive:0x38a774,emissiveIntensity:.36}),1.39,3.22,-0.69);
 
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const portals={ink:inkDoor,paper:paperDrawer,stack:stackDoor};
   const pins={
     stack:new T.Vector3(stackX-0.18,2.32,1.18),
     ink:new T.Vector3(0.15,0.98,1.43),
-    paper:new T.Vector3(feedX+0.12,2.31,1.12)
+    paper:new T.Vector3(feedX+0.12,2.46,1.12),
+    feed:new T.Vector3(2.23,2.84,.62),
+    output:new T.Vector3(-2.44,2.84,.62)
   };
   const blend=(x,v,dt)=>reduced?v:x+(v-x)*(1-Math.exp(-dt*11));
   let liftAge=1,changeAge=1,changedInk=-1;
   function stackDisplay(data,count,capacity) {
     const height=Math.ceil(count/capacity*data.layers.length);
     data.layers.forEach((layer,i)=>{layer.visible=i<height;});
-    if(data.top){data.top.visible=height>0;data.top.position.y=height*0.012+0.002;}
+    if(data.top){data.top.visible=height>0;data.top.position.y=(height-.5)*data.spacing+0.002;}
   }
-  function move(dt,time,state) {
+  function highlightDrawer(index){
+    drawers.forEach(({trayMaterial},i)=>trayMaterial.emissive.setHex(i===index?0x347451:0x000000));
+  }
+  function move(dt,time,state,limits,inkCapacity) {
     inkDoor.rotation.y=blend(inkDoor.rotation.y,state.open==='ink'?1.39:0,dt);
-    paperDrawer.position.z=blend(paperDrawer.position.z,state.open==='paper'?1.77:0.92,dt);
+    drawers.forEach(({drawer},i)=>{
+      const opened=state.openDrawers.has(i);
+      drawer.position.z=blend(drawer.position.z,opened?1.88+i*.17:.92,dt);
+      stackDisplay(paperSheets[i],state.paper[i],limits.drawer);
+    });
+    bridges.forEach(({id,lid,sheet,signal})=>{
+      lid.rotation.x=blend(lid.rotation.x,state.open===id?-1.33:0,dt);
+      sheet.visible=state.open===id&&state.jam===id;
+      signal.color.setHex(state.jam===id?0xffa159:0x395263);
+    });
     stackDoor.rotation.y=blend(stackDoor.rotation.y,state.open==='stack'?-1.48:0,dt);
-    stackDisplay(paperSheets,state.paper,60);
-    stackDisplay(printedSheets,state.stacked,32);
+    stackDisplay(printedSheets,state.stacked,limits.stack);
     changeAge+=dt;liftAge+=dt;
     cartridges.forEach(({module,level},i)=>{
-      const scale=Math.max(.012,state.ink[i]/100);
+      const scale=Math.max(.012,state.ink[i]/inkCapacity[i]);
       level.scale.y=scale;level.position.y=-.14+scale*.10;
       module.position.z=0.84+(i===changedInk&&changeAge<.55&&!reduced?.29*Math.sin(changeAge/.55*Math.PI):0);
     });
@@ -391,10 +445,10 @@ function buildPress(scene) {
     }
     lift.visible=liftAge<.72&&!reduced;
     if(lift.visible)lift.position.set(stackX-0.13,.63+liftAge*1.4,1.0+liftAge*2.2);
-    beacon.material.emissive.setHex(running?0x48cf89:state.mode==='Needs attention'?0xef9a46:0x77949e);
+    beacon.material.emissive.setHex(running?0x48cf89:(state.mode==='Needs attention'||state.jam)?0xef9a46:0x77949e);
     beacon.material.emissiveIntensity=running?.55:.34;
   }
-  return {model,portals,pins,move,swapInk(index){changedInk=index;changeAge=0;},liftStack(){liftAge=0;}};
+  return {model,pins,move,highlightDrawer,swapInk(index){changedInk=index;changeAge=0;},liftStack(){liftAge=0;}};
 }
 </script>
 <script>
@@ -404,16 +458,19 @@ const el = id => document.getElementById(id);
 const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
 const channels = ['cyan','magenta','yellow','black'];
 const channelColors = ['#29b8d9','#e85d9a','#e9bc48','#b8bbcb'];
-const stations = {ink:'Ink cabinet',paper:'Paper feeder',stack:'Stacker'};
+const stations = {ink:'Ink cabinet',paper:'Paper feeder',stack:'Stacker',feed:'Feed bridge',output:'Output bridge'};
+const inkCapacity = [700,600,500,900];
+const drawerCount = 4;
 const jobs = [
-  {name:'Shelf-edge tags',quantity:120,usage:[1.14,.78,.62,.53]},
-  {name:'Promo postcards',quantity:144,usage:[.81,1.08,.83,.47]},
-  {name:'Book covers',quantity:96,usage:[.93,.77,.94,.90]}
+  {name:'Shelf-edge tags',quantity:120,interval:.32},
+  {name:'Promo postcards',quantity:600,interval:.10},
+  {name:'Book covers',quantity:960,interval:.10}
 ];
-const limits = {paper:60,stack:32};
+const limits = {drawer:150,stack:450};
 const state = {
-  job:0, printed:0, collected:0, paper:38, stacked:0, ink:[24,60,72,86],
-  open:null, wantsRun:false, mode:'Ready'
+  job:0, printed:0, collected:0, paper:[38,0,0,0], stacked:0, ink:[...inkCapacity],
+  open:null, openDrawers:new Set(), station:null, jam:null,
+  nextJam:30, jamCount:0, wantsRun:false, mode:'Ready'
 };
 const job = () => jobs[state.job];
 const done = () => state.collected === job().quantity;
@@ -443,33 +500,72 @@ const refillButtons = channels.map((channel,i)=>{
   label.append(swatch,channel[0].toUpperCase()+channel.slice(1));button.append(label,verb);
   button.addEventListener('click',()=>refillInk(i));inkOptions.append(button);return button;
 });
-sections.ink=inkOptions;stationUI.append(inkOptions);
-for(const [id,caption,fn] of [['paper','Load paper',loadPaper],['stack','Collect printed sheets',collectStack]]){
+const inkService=document.createElement('div');
+const inkHelp=document.createElement('p');inkHelp.textContent='Click a container to refill its ink.';
+inkService.append(inkHelp,inkOptions);
+sections.ink=inkService;stationUI.append(inkService);
+const paperOptions=document.createElement('div');
+paperOptions.className='paper-options';
+const paperHelp=document.createElement('p');
+paperHelp.textContent='Drag a stack from the right of the press into an open drawer.';
+paperOptions.append(paperHelp);
+const drawerRows=Array.from({length:drawerCount},(_,index)=>{
+  const row=document.createElement('div');row.className='drawer-row';row.dataset.drawerDrop=index;
+  const title=document.createElement('strong'),count=document.createElement('span');
+  const toggle=document.createElement('button'),load=document.createElement('button');
+  title.textContent=`Drawer ${index+1}`;toggle.type=load.type='button';load.textContent='Load';
+  load.setAttribute('aria-label',`Load drawer ${index+1}`);
+  toggle.addEventListener('click',()=>toggleDrawer(index));load.addEventListener('click',()=>loadPaper(index));
+  row.append(title,count,toggle,load);paperOptions.append(row);
+  return {row,count,toggle,load};
+});
+sections.paper=paperOptions;stationUI.append(paperOptions);
+for(const [id,caption,fn] of [
+  ['stack','Collect printed sheets',collectStack],
+  ['feed','Remove jammed sheet',()=>clearJam('feed')],
+  ['output','Remove jammed sheet',()=>clearJam('output')]
+]){
   const button=document.createElement('button');button.className='service';button.type='button';
   button.textContent=caption;button.addEventListener('click',fn);sections[id]=button;stationUI.append(button);
 }
 function toggleStation(id){
-  state.open=state.open===id?null:id;
-  if(state.open)cameraUI?.showStation(id);
+  if(id==='paper'){
+    state.station=state.station==='paper'&&!state.openDrawers.size?null:'paper';
+  }else{
+    state.open=state.open===id?null:id;
+    state.station=state.open;
+  }
+  if(state.station)cameraUI?.showStation(id);
   updateUI();
 }
+function toggleDrawer(index){
+  if(state.openDrawers.has(index))state.openDrawers.delete(index);
+  else state.openDrawers.add(index);
+  state.station='paper';cameraUI?.showStation('paper');updateUI();
+}
 close.addEventListener('click',()=>{
-  const trigger=access.querySelector(`[data-station="${state.open}"]`);
-  state.open=null;updateUI();trigger?.focus();
+  const trigger=access.querySelector(`[data-station="${state.station}"]`);
+  if(state.station==='paper')state.openDrawers.clear();
+  else state.open=null;
+  state.station=null;updateUI();trigger?.focus();
 });
 for(const button of stationButtons)button.addEventListener('click',()=>{
   toggleStation(button.dataset.station);
-  if(state.open&&button.closest('#pins')&&matchMedia('(max-width: 780px)').matches){
+  if(state.station&&button.closest('#pins')&&matchMedia('(max-width: 780px)').matches){
     stationUI.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
   }
 });
 function refillInk(index){
-  if(state.open!=='ink'||state.ink[index]>=100)return;
-  state.ink[index]=100;press3D?.swapInk(index);updateUI();
+  if(state.open!=='ink'||state.ink[index]===inkCapacity[index])return;
+  state.ink[index]=inkCapacity[index];press3D?.swapInk(index);updateUI();
 }
-function loadPaper(){
-  if(state.open!=='paper')return;
-  state.paper=limits.paper;updateUI();
+function loadPaper(index){
+  if(!state.openDrawers.has(index)||state.paper[index]===limits.drawer)return;
+  state.paper[index]=limits.drawer;updateUI();
+}
+function clearJam(bridge){
+  if(state.open!==bridge||state.jam!==bridge)return;
+  state.jam=null;updateUI();
 }
 function collectStack(){
   if(state.open!=='stack'||!state.stacked)return;
@@ -478,6 +574,7 @@ function collectStack(){
 function nextJob(){
   state.job=(state.job+1)%jobs.length;
   state.printed=0;state.collected=0;state.wantsRun=false;started=false;elapsed=0;state.open=null;
+  state.openDrawers.clear();state.station=null;state.jam=null;state.jamCount=0;state.nextJam=76;
 }
 el('run').addEventListener('click',()=>{
   if(done())nextJob();
@@ -490,15 +587,18 @@ el('run').addEventListener('click',()=>{
 function blockers(){
   const result=[];
   if(state.open)result.push(`Close the ${stations[state.open].toLowerCase()} door`);
+  if(state.openDrawers.size)result.push('Close the paper drawers');
+  if(state.jam)result.push(`Clear the ${stations[state.jam].toLowerCase()} jam`);
   if(state.stacked>=limits.stack)result.push('Collect the printed stack');
-  if(!state.paper)result.push('Load paper');
-  const empty=channels.filter((_,i)=>state.ink[i]<job().usage[i]);
+  if(!state.paper.some(Boolean))result.push('Load paper');
+  const empty=channels.filter((_,i)=>state.ink[i]===0);
   if(empty.length)result.push(`Refill ${empty.join(' and ')} ink`);
   return result;
 }
 function updateUI(){
   const blocked=blockers();
-  const low=channels.filter((_,i)=>state.ink[i]<18);
+  const low=channels.filter((_,i)=>state.ink[i]/inkCapacity[i]<.12);
+  const totalPaper=state.paper.reduce((sum,count)=>sum+count,0);
   const outstanding=job().quantity-state.printed;
   let message,kind='';
   if(done()){
@@ -506,10 +606,10 @@ function updateUI(){
   }else if(!outstanding){
     state.mode='Collect output';kind='blocked';message='Printing is finished. Collect the final stack to complete the job.';
   }else if(blocked.length){
-    state.mode=state.open?'Door open':'Needs attention';kind='blocked';message=blocked.join(' · ')+'.';
+    state.mode=state.jam?'Paper jam':state.open||state.openDrawers.size?'Door open':'Needs attention';kind='blocked';message=blocked.join(' · ')+'.';
   }else if(state.wantsRun){
     state.mode='Printing';kind='running';
-    message=low.length?`Running low on ${low.join(' and ')} ink.`:state.paper<=10?'Paper is running low.':state.stacked>=26?'The stacker is nearly full.':'The press is printing.';
+    message=low.length?`Running low on ${low.join(' and ')} ink.`:totalPaper<=10?'Paper is running low.':state.stacked>=400?'The stacker is nearly full.':'The press is printing.';
   }else{
     state.mode=started?'Paused':'Ready';message=started?'Press Resume printing when you’re ready.':'Start the job. Use the labeled doors to service the press.';
   }
@@ -522,29 +622,51 @@ function updateUI(){
   set(el('percent'),progress+'%');el('job-bar').style.width=progress+'%';
   set(el('delivered'),`${state.collected} sheets collected`);
   channels.forEach((channel,i)=>{
-    const level=Math.floor(state.ink[i]+.00001);
+    const level=Math.ceil(state.ink[i]/inkCapacity[i]*100);
     set(el(channel+'-value'),level+'%');el(channel+'-bar').style.width=level+'%';
-    refillButtons[i].disabled=level===100;
+    refillButtons[i].disabled=state.ink[i]===inkCapacity[i];
   });
-  set(el('paper-count'),`${state.paper} / ${limits.paper}`);set(el('stack-count'),`${state.stacked} / ${limits.stack}`);
+  set(el('paper-count'),`${totalPaper} / ${limits.drawer*drawerCount}`);set(el('stack-count'),`${state.stacked} / ${limits.stack}`);
   const run=el('run');run.disabled=!outstanding&&!done();
   set(run,done()?'Next job':!outstanding?'Collect final stack':state.wantsRun?'Pause job':started?'Resume printing':'Start printing');
-  stationUI.hidden=!state.open;
-  if(state.open)set(titleText,stations[state.open]);
-  for(const [id,section] of Object.entries(sections))section.hidden=id!==state.open;
-  sections.paper.disabled=state.paper===limits.paper;
+  stationUI.hidden=!state.station;
+  if(state.station)set(titleText,stations[state.station]);
+  set(close,state.station==='paper'?(state.openDrawers.size?'Close drawers':'Done'):'Close door');
+  for(const [id,section] of Object.entries(sections))section.hidden=id!==state.station;
+  drawerRows.forEach(({row,count,toggle,load},i)=>{
+    const opened=state.openDrawers.has(i);
+    row.dataset.open=String(opened);
+    set(count,`${state.paper[i]} / ${limits.drawer}`);
+    set(toggle,opened?'Close':'Open');
+    toggle.setAttribute('aria-label',`${opened?'Close':'Open'} drawer ${i+1}`);
+    load.disabled=!opened||state.paper[i]>=limits.drawer;
+  });
+  for(const bridge of ['feed','output'])sections[bridge].disabled=state.jam!==bridge;
   sections.stack.disabled=state.stacked===0;
   set(sections.stack,`Collect ${state.stacked||''} ${state.stacked===1?'sheet':'sheets'}`.replace('  ',' '));
-  stationButtons.forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.station===state.open)));
+  stationButtons.forEach(button=>{
+    button.setAttribute('aria-expanded',String(button.dataset.station===state.station));
+    button.classList.toggle('jammed',button.dataset.station===state.jam);
+  });
 }
 function tick(dt){
   if(state.mode!=='Printing'){elapsed=0;return;}
   elapsed+=dt;
-  if(elapsed<.36)return;
-  elapsed-=.36;
-  state.printed++;state.paper--;state.stacked++;
-  state.ink=state.ink.map((value,i)=>Math.max(0,value-job().usage[i]));
-  if(state.printed===job().quantity)state.wantsRun=false;
+  const interval=job().interval;
+  if(elapsed+1e-8<interval)return;
+  while(elapsed+1e-8>=interval){
+    elapsed=Math.max(0,elapsed-interval);
+    const drawer=state.paper.findIndex(Boolean);
+    state.printed++;state.paper[drawer]--;state.stacked++;
+    for(let i=0;i<state.ink.length;i++)state.ink[i]--;
+    if(state.printed===job().quantity)state.wantsRun=false;
+    else if(state.printed===state.nextJam){
+      state.jam=(state.jamCount+state.job)%2===0?'feed':'output';
+      state.jamCount++;
+      state.nextJam+=state.job===0?57:94+(state.jamCount%3)*27;
+    }
+    if(!state.wantsRun||blockers().length){elapsed=0;break;}
+  }
   updateUI();
 }
 
@@ -572,7 +694,7 @@ function setupScene(){
   const fill=new T.DirectionalLight(0xbcd4ee,.5);fill.position.set(6,3,4);scene.add(fill);
   press3D=buildPress(scene);
 
-  const floor=new T.Mesh(new T.PlaneGeometry(31,31),new T.MeshStandardMaterial({
+  const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({
     color:new T.Color(0x343e49).convertSRGBToLinear(),roughness:.96,metalness:.025
   }));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.009;floor.receiveShadow=true;scene.add(floor);
@@ -591,7 +713,7 @@ function setupScene(){
   }
   const canvas=renderer.domElement;
   const camera=new T.OrthographicCamera(-6,6,4,-4,.1,100);
-  const target=new T.Vector3(-.13,1.39,0);
+  const target=new T.Vector3(.97,1.36,0);
   const orbit={theta:-.27,phi:1.17,zoom:1},goal={...orbit};
   const views={
     front:{theta:-.27,phi:1.17,zoom:1},
@@ -619,38 +741,80 @@ function setupScene(){
   new ResizeObserver(fit).observe(host);fit();
 
   const pointers=new Map();
-  let moved=false;
+  let moved=false,stockPointer=null,dragTarget=null;
+  const ghost=document.createElement('div');
+  ghost.className='paper-ghost';ghost.textContent='Paper stack';ghost.hidden=true;
+  document.body.append(ghost);
   const point=new T.Vector2(),ray=new T.Raycaster();
   const pinchDistance=()=>{
     const [a,b]=pointers.values();
     return b?Math.hypot(a.x-b.x,a.y-b.y):0;
   };
   function changeZoom(factor){goal.zoom=clamp(goal.zoom*factor,.65,2.25);customView();}
+  function pick(e){
+    const bounds=canvas.getBoundingClientRect();
+    if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom)return null;
+    point.set((e.clientX-bounds.left)/width*2-1,1-(e.clientY-bounds.top)/height*2);
+    ray.setFromCamera(point,camera);
+    for(const hit of ray.intersectObject(press3D.model,true)){
+      let action;
+      let visible=true;
+      for(let obj=hit.object;obj&&obj!==press3D.model;obj=obj.parent){
+        if(!obj.visible){visible=false;break;}
+        action??=obj.userData.action??(obj.userData.station?{type:'station',station:obj.userData.station}:null);
+      }
+      if(visible)return action??null;
+    }
+    return null;
+  }
+  function dropTarget(e){
+    const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drawer-drop]');
+    const hit=row?{type:'drawer',index:Number(row.dataset.drawerDrop)}:pick(e);
+    return hit?.type==='drawer'&&state.openDrawers.has(hit.index)&&state.paper[hit.index]<limits.drawer?hit.index:null;
+  }
+  function showDrag(e){
+    dragTarget=dropTarget(e);
+    ghost.hidden=false;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    ghost.dataset.ready=String(dragTarget!==null);
+    press3D.highlightDrawer(dragTarget);
+    drawerRows.forEach(({row},i)=>row.classList.toggle('drop-ready',i===dragTarget));
+  }
+  function activate(action){
+    if(action?.type==='ink')refillInk(action.index);
+    else if(action?.type==='drawer')toggleDrawer(action.index);
+    else if(action?.type==='jam')clearJam(action.station);
+    else if(action?.type==='station')toggleStation(action.station);
+  }
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;
+    if(e.button!==0||stockPointer!==null)return;
+    if(!pointers.size&&pick(e)?.type==='stock'){
+      stockPointer=e.pointerId;canvas.setPointerCapture(e.pointerId);showDrag(e);return;
+    }
     if(!pointers.size)moved=false;else moved=true;
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
+    if(e.pointerId===stockPointer){showDrag(e);return;}
     const before=pointers.get(e.pointerId);
-    if(!before)return;
+    if(!before){canvas.style.cursor=pick(e)?'pointer':'';return;}
     const distance=pinchDistance(),dx=e.clientX-before.x,dy=e.clientY-before.y;
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(distance>0){changeZoom(pinchDistance()/distance);return;}
+    if(!dx&&!dy)return;
     moved=moved||Math.abs(dx)+Math.abs(dy)>1;
     goal.theta-=dx*.009;goal.phi=clamp(goal.phi-dy*.008,.08,1.55);customView();
   });
   function finishPointer(e){
-    if(!pointers.delete(e.pointerId)||e.type!=='pointerup'||moved||pointers.size)return;
-    const bounds=canvas.getBoundingClientRect();
-    point.set((e.clientX-bounds.left)/width*2-1,1-(e.clientY-bounds.top)/height*2);
-    ray.setFromCamera(point,camera);
-    const hit=ray.intersectObject(press3D.model,true).find(item=>item.object.visible);
-    if(!hit)return;
-    for(let obj=hit.object;obj&&obj!==press3D.model;obj=obj.parent){
-      if(obj.userData.station){toggleStation(obj.userData.station);return;}
+    if(e.pointerId===stockPointer){
+      const index=e.type==='pointerup'?dropTarget(e):null;
+      stockPointer=null;ghost.hidden=true;press3D.highlightDrawer(null);
+      drawerRows.forEach(({row})=>row.classList.remove('drop-ready'));
+      if(index!==null)loadPaper(index);
+      return;
     }
+    if(!pointers.delete(e.pointerId)||e.type!=='pointerup'||moved||pointers.size)return;
+    activate(pick(e));
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,finishPointer);
   canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.0016));},{passive:false});
@@ -664,9 +828,12 @@ function setupScene(){
   const pinButtons=[...el('pins').children];
   function projectPins(){
     for(const button of pinButtons){
-      projected.copy(press3D.pins[button.dataset.station]).project(camera);
+      projected.copy(press3D.pins[button.dataset.station]);
+      if(button.dataset.station==='ink'&&state.open==='ink')projected.y+=1.12;
+      projected.project(camera);
       const x=(1+projected.x)*width/2,y=(1-projected.y)*height/2;
-      button.hidden=Math.cos(orbit.theta)<.29||orbit.phi<.54||x<44||x>width-44||y<64||y>height-49;
+      const bridge=button.dataset.station==='feed'||button.dataset.station==='output';
+      button.hidden=(bridge&&state.jam!==button.dataset.station&&state.open!==button.dataset.station)||Math.cos(orbit.theta)<.29||orbit.phi<.54||x<44||x>width-44||y<64||y>height-49;
       button.style.left=x+'px';button.style.top=y+'px';
     }
   }
@@ -675,11 +842,11 @@ function setupScene(){
     const easing=reduced?1:1-Math.exp(-dt*13);
     for(const key of ['theta','phi','zoom'])orbit[key]+=(goal[key]-orbit[key])*easing;
     const ratio=width/height;
-    const half=Math.max(3.05,6.05/ratio)/orbit.zoom;
+    const half=Math.max(3.05,7.30/ratio)/orbit.zoom;
     camera.left=-half*ratio;camera.right=half*ratio;camera.top=half;camera.bottom=-half;
     camera.position.setFromSphericalCoords(20,orbit.phi,orbit.theta).add(target);
     camera.lookAt(target);camera.updateMatrixWorld();camera.updateProjectionMatrix();
-    press3D.move(dt,now,state);
+    press3D.move(dt,now,state,limits,inkCapacity);
     renderer.render(scene,camera);projectPins();
   }
   return frame;
@@ -698,9 +865,9 @@ catch(error){
 }
 let previous=performance.now();
 function loop(now){
-  const dt=Math.min(.1,(now-previous)/1000);previous=now;
+  const dt=Math.min(.25,(now-previous)/1000);previous=now;
   if(!document.hidden)tick(dt);
-  draw?.(dt,now/1000);
+  draw?.(Math.min(.1,dt),now/1000);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
