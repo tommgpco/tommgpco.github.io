@@ -50,6 +50,27 @@ h1 span{color:var(--orange)}.intro p{margin:11px 0 0;color:var(--mut)}
 .paper-ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(12px,12px);background:#e7e7e1;color:#20262e;border:2px solid #5d788f;border-radius:5px;padding:5px 9px;box-shadow:0 3px 8px #0006;font-size:.875rem;font-weight:700}
 .paper-ghost[data-ready=true]{border-color:#3b8c63}
 .access button.jammed,.pin.jammed{color:#ffcc9b;border-color:#f3a65e}.pin.jammed b{background:#f3a65e}
+.monitor{width:min(850px,calc(100% - 24px));height:min(620px,calc(100dvh - 24px));max-width:none;max-height:none;padding:9px;border:2px solid #626e7a;border-radius:14px;background:#0b1016;color:#eef3f7;box-shadow:0 18px 55px #000b}
+.monitor::backdrop{background:#0b1018b5}
+.monitor-shell{position:relative;display:grid;grid-template-rows:auto 1fr;height:100%;overflow:hidden;border:1px solid #425367;border-radius:7px;background:#17222e}
+.monitor-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#1f2d3c}
+.monitor button{font:inherit;cursor:pointer;padding:5px 10px;border:1px solid #53677b;border-radius:5px;background:#34465a;color:#f3f5f7}
+.monitor button:disabled{opacity:.45;cursor:default}.monitor button:enabled:hover{background:#465e78}
+.monitor-surf{min-height:0;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.monitor-navigation{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;padding:8px 12px;background:#273748}
+.monitor-navigation input{min-width:0;font:inherit;color:#eef3f7;border:1px solid #60748a;border-radius:5px;background:#14202d;padding:5px 8px}
+.monitor-page{overflow:auto;background:#f4f3eb;color:#1a2938;padding:22px 24px;overscroll-behavior:contain}
+.monitor-page h2{margin:0 0 9px;font-size:clamp(1.45rem,4vw,2.5rem)}.monitor-page p{max-width:65ch}
+.monitor-page li{margin:6px 0}.monitor-page ul{padding-left:18px}
+.monitor-page[data-kind=site]{display:flex;flex-direction:column;padding:0;overflow:hidden}.monitor-page[data-kind=site] p{margin:0;padding:7px 12px;font-size:.86rem;max-width:none}
+.monitor-page iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
+.monitor-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.monitor-alert{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#121a24de;padding:16px}
+.monitor-alert>div{width:min(100%,390px);background:#252f3b;border:1px solid var(--orange);padding:18px;border-radius:8px}
+.monitor-alert h2{font-size:1.3rem;margin:0}.monitor-alert button{background:var(--orange);color:#201811;border-color:#ffd4a9;font-weight:700}
+.monitor-alert button:enabled:hover{background:#ffd4a9}
+@media(max-width:440px){.monitor{padding:4px}.monitor-navigation{padding:6px;gap:4px}.monitor-navigation button{padding:4px 5px}.monitor-page{padding:15px}}
+.monitor-page a{color:#255376}.monitor-attribution{font-size:.875rem}
 </style>
 </head>
 <body>
@@ -90,6 +111,23 @@ h1 span{color:var(--orange)}.intro p{margin:11px 0 0;color:var(--mut)}
 </aside>
 </div>
 </main>
+<dialog id="press-monitor" class="monitor" aria-labelledby="monitor-title">
+  <div class="monitor-shell">
+    <header class="monitor-bar"><strong id="monitor-title">Operator browser</strong><button id="monitor-exit" type="button">Back to press</button></header>
+    <div id="monitor-surf" class="monitor-surf">
+      <form id="monitor-navigation" class="monitor-navigation">
+        <button id="monitor-back" type="button" aria-label="Previous page" disabled>Back</button>
+        <button id="monitor-home" type="button">Home</button>
+        <input id="monitor-address" aria-label="Search Wikipedia or enter a web address" placeholder="Search Wikipedia or enter a web address" autocomplete="off" autocapitalize="off">
+        <button type="submit">Go</button>
+      </form>
+      <div id="monitor-page" class="monitor-page"></div>
+    </div>
+    <div id="monitor-alert" class="monitor-alert" role="alertdialog" aria-labelledby="monitor-alert-title" aria-describedby="monitor-issue" aria-modal="true" hidden>
+      <div><h2 id="monitor-alert-title">Press needs attention</h2><p id="monitor-issue"></p><button id="monitor-fix" type="button">Fix the press</button></div>
+    </div>
+  </div>
+</dialog>
 <!-- Three.js MIT license
 The MIT License
 
@@ -263,15 +301,19 @@ function buildPress(scene) {
 
   // Swing-arm operator panel with an original, simplified press display.
   box(0.075,0.46,0.083,steel,-1.44,1.78,1.30);
-  box(0.72,0.52,0.13,black,-1.41,2.14,1.34);
-  textPlane(0.63,0.43,-1.41,2.14,1.411,(g,w,h)=>{
+  const monitor=new T.Group();
+  monitor.position.set(-1.41,2.14,1.34);
+  monitor.userData.action={type:'monitor'};
+  model.add(monitor);
+  box(0.72,0.52,0.13,black,0,0,0,monitor);
+  textPlane(0.63,0.43,0,0,0.071,(g,w,h)=>{
     g.fillStyle='#152232';g.fillRect(0,0,w,h);
     g.fillStyle='#334960';g.fillRect(0,0,w,51);
     g.fillStyle='#cdddec';g.font='bold 25px system-ui';g.fillText('PRESS STATUS',28,35);
     g.fillStyle='#77d0aa';g.fillRect(26,78,159,12);
     g.fillStyle='#526779';for(let i=0;i<4;i++)g.fillRect(26,114+i*25,205-i*13,8);
     ['#38b7d5','#dc5594','#dfb63c','#aeb7c2'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(276+i*51,124-i*9,24,70+i*9);});
-  });
+  },monitor);
   box(0.60,0.062,0.23,black,-1.40,1.62,1.36);
   for(let j=0;j<3;j++) for(let i=0;i<12;i++)
     box(0.035,0.012,0.038,graphite,-1.66+i*0.045,1.66,1.29+j*0.057,model,0.003);
@@ -448,8 +490,173 @@ function buildPress(scene) {
     beacon.material.emissive.setHex(running?0x48cf89:(state.mode==='Needs attention'||state.jam)?0xef9a46:0x77949e);
     beacon.material.emissiveIntensity=running?.55:.34;
   }
-  return {model,pins,move,highlightDrawer,swapInk(index){changedInk=index;changeAge=0;},liftStack(){liftAge=0;}};
+  return {model,monitor,pins,move,highlightDrawer,swapInk(index){changedInk=index;changeAge=0;},liftStack(){liftAge=0;}};
 }
+</script>
+<script>
+'use strict';
+
+(() => {
+  const element = id => document.getElementById(id);
+  const monitor = element('press-monitor');
+  const surf = element('monitor-surf');
+  const alert = element('monitor-alert');
+  const fix = element('monitor-fix');
+  const address = element('monitor-address');
+  const page = element('monitor-page');
+  const back = element('monitor-back');
+  const navigation = [{kind:'home',address:''}];
+  let index = 0;
+  let fault = null;
+  let onExit = null;
+  let request = null;
+
+  function add(tag,text,parent=page) {
+    const node=document.createElement(tag);
+    if(text)node.textContent=text;
+    parent.append(node);
+    return node;
+  }
+  function link(text,entry,parent=page) {
+    const button=add('button',text,parent);
+    button.type='button';
+    button.addEventListener('click',()=>visit(entry));
+    return button;
+  }
+  function showAlert() {
+    const wasBlocked=!alert.hidden;
+    alert.hidden=!fault;
+    surf.inert=Boolean(fault);
+    element('monitor-exit').disabled=Boolean(fault);
+    if(fault)element('monitor-issue').textContent=fault.message;
+    if(monitor.open){
+      if(fault&&!wasBlocked)fix.focus();
+      if(!fault&&wasBlocked)address.focus();
+    }
+  }
+  function exit(repair=false) {
+    if(!monitor.open)return;
+    monitor.close();
+    onExit?.(repair&&fault?{station:fault.station}:{});
+  }
+  window.pressBrowser={
+    active:()=>monitor.open,
+    sync(nextFault){
+      if(nextFault?.station===fault?.station&&nextFault?.message===fault?.message)return;
+      fault=nextFault;
+      showAlert();
+    },
+    open(callback){
+      onExit=callback;
+      monitor.showModal();
+      showAlert();
+      (fault?fix:address).focus();
+    }
+  };
+  fix.addEventListener('click',()=>exit(true));
+  element('monitor-exit').addEventListener('click',()=>exit());
+  monitor.addEventListener('cancel',event=>{event.preventDefault();exit(Boolean(fault));});
+  back.addEventListener('click',()=>{if(!fault&&index>0){index--;render();}});
+  element('monitor-home').addEventListener('click',()=>visit({kind:'home',address:''}));
+  element('monitor-navigation').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(fault)return;
+    const input=address.value.trim();
+    if(!input)return;
+    if(!/^https?:\/\//i.test(input)&&!/^[\w-]+(?:\.[\w-]+)+(?:[\/:?#].*)?$/i.test(input)){
+      visit({kind:'search',address:input});return;
+    }
+    try{
+      const url=new URL(/^https?:\/\//i.test(input)?input:'https://'+input);
+      if(url.protocol!=='https:'||url.username||url.password||url.origin===location.origin||
+        !/^[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+$/i.test(url.hostname)||
+        /(?:^|\.)(?:local|localhost|internal|test|invalid)$/i.test(url.hostname))throw Error();
+      const article=url.hostname==='en.wikipedia.org'&&url.pathname.match(/^\/wiki\/(.+)$/);
+      visit(article?{kind:'article',address:url.href,title:decodeURIComponent(article[1]).replaceAll('_',' ')}:{kind:'site',address:url.href});
+    }catch{
+      visit({kind:'message',address:input,text:'Enter a public HTTPS web address or search Wikipedia.'});
+    }
+  });
+  function visit(entry){
+    if(fault)return;
+    navigation.splice(index+1);
+    navigation.push(entry);index++;
+    render();
+  }
+  function encyclopedia(params,signal){
+    const query = new URLSearchParams({format:'json',formatversion:'2',origin:'*',...params});
+    return fetch('https://en.wikipedia.org/w/api.php?'+query,{signal,credentials:'omit',referrerPolicy:'no-referrer'})
+      .then(response=>{if(!response.ok)throw Error('Wikipedia unavailable');return response.json();});
+  }
+  async function render(){
+    request?.abort();
+    const controller=new AbortController();
+    request=controller;
+    const {signal}=controller;
+    const entry=navigation[index];
+    address.value=entry.address;
+    back.disabled=index===0;
+    page.replaceChildren();
+    page.scrollTop=0;
+    page.dataset.kind=entry.kind;
+    if(entry.kind==='home'){
+      add('h2','Break room');
+      add('p','Search Wikipedia or enter an HTTPS address. Some websites block embedded browsing.');
+      const shortcuts=add('div','');shortcuts.className='monitor-shortcuts';
+      link('Shop bulletin',{kind:'bulletin',address:'Shop bulletin'},shortcuts);
+      link('History of printing',{kind:'search',address:'History of printing'},shortcuts);
+      link('Color printing',{kind:'search',address:'Color printing'},shortcuts);
+    }else if(entry.kind==='bulletin'){
+      add('h2','Shop bulletin');
+      add('p','Whoever keeps putting the paper pallet beside the coffee machine, thank you. It’s the only thing in here that gets refilled.');
+      add('p','If the press calls, the break can wait.');
+    }else if(entry.kind==='message'){
+      add('p',entry.text);
+    }else if(entry.kind==='site'){
+      add('p','If this page stays blank, try another address or search Wikipedia.');
+      const frame=add('iframe','');
+      frame.title='Web page at '+new URL(entry.address).hostname;
+      frame.setAttribute('sandbox','allow-scripts allow-forms');
+      frame.referrerPolicy='no-referrer';
+      frame.src=entry.address;
+    }else{
+      add('h2',entry.kind==='search'?'Wikipedia search':'Wikipedia');
+      const status=add('p','Loading…');
+      try{
+        if(entry.kind==='search'){
+          const data=await encyclopedia({action:'opensearch',search:entry.address,limit:'8',namespace:'0'},signal);
+          if(signal.aborted)return;
+          const titles=data[1]??[],urls=data[3]??[];
+          if(!titles.length){status.textContent='No results. Try a different search.';return;}
+          status.remove();
+          const results=add('ul','');
+          titles.forEach((title,i)=>link(title,{kind:'article',address:urls[i]??entry.address,title},add('li','',results)));
+        }else{
+          const data=await encyclopedia({action:'query',prop:'extracts',exintro:'1',explaintext:'1',redirects:'1',titles:entry.title},signal);
+          if(signal.aborted)return;
+          const article=data.query?.pages?.[0];
+          status.remove();
+          add('h3',article?.title??entry.title);
+          add('p',article?.extract||'No introduction is available for this article.');
+          if(article?.extract){
+            const attribution=add('p','');
+            attribution.className='monitor-attribution';
+            const source=add('a','Wikipedia contributors',attribution);
+            source.href='https://en.wikipedia.org/wiki/'+encodeURIComponent(article.title.replaceAll(' ','_'));
+            source.target='_blank';source.rel='noopener noreferrer';
+            attribution.append(' · ');
+            const license=add('a','CC BY-SA 4.0',attribution);
+            license.href='https://creativecommons.org/licenses/by-sa/4.0/';
+            license.target='_blank';license.rel='noopener noreferrer';
+          }
+        }
+      }catch{
+        if(!signal.aborted)status.textContent='Wikipedia is unavailable. Try again when you’re online.';
+      }
+    }
+  }
+  render();
+})();
 </script>
 <script>
 'use strict';
@@ -616,6 +823,13 @@ function updateUI(){
   const status=el('status');status.dataset.kind=kind;
   const set=(node,val)=>{if(node.textContent!==val)node.textContent=val;};
   set(status.lastElementChild,state.mode);set(el('message'),message);
+  const interrupt=state.jam||
+    (!outstanding&&state.stacked?'stack':null)||
+    (state.stacked>=limits.stack?'stack':null)||
+    (!totalPaper?'paper':null)||
+    (state.ink.includes(0)?'ink':null)||
+    (state.wantsRun&&(state.open||(state.openDrawers.size?'paper':null)));
+  window.pressBrowser?.sync(interrupt?{station:interrupt,message}:null);
   set(el('job-name'),job().name);set(el('job-size'),`${job().quantity} sheets`);
   set(el('job-count'),`${state.printed} / ${job().quantity}`);
   const progress=Math.round(state.printed/job().quantity*100);
@@ -713,7 +927,7 @@ function setupScene(){
   }
   const canvas=renderer.domElement;
   const camera=new T.OrthographicCamera(-6,6,4,-4,.1,100);
-  const target=new T.Vector3(.97,1.36,0);
+  const pressCenter=new T.Vector3(.97,1.36,0),target=pressCenter.clone(),targetGoal=pressCenter.clone();
   const orbit={theta:-.27,phi:1.17,zoom:1},goal={...orbit};
   const views={
     front:{theta:-.27,phi:1.17,zoom:1},
@@ -721,9 +935,10 @@ function setupScene(){
     top:{theta:0,phi:.10,zoom:1}
   };
   const viewButtons=[...document.querySelectorAll('[data-view]')];
-  let view='front',width=1,height=1;
+  let view='front',width=1,height=1,monitorAnimation=0;
   const nearAngle=(angle,current)=>current+Math.atan2(Math.sin(angle-current),Math.cos(angle-current));
   function showView(id){
+    targetGoal.copy(pressCenter);
     const preset=views[id];goal.theta=nearAngle(preset.theta,goal.theta);goal.phi=preset.phi;goal.zoom=preset.zoom;
     view=id;updateViewButtons();
   }
@@ -733,6 +948,19 @@ function setupScene(){
     if(Math.cos(goal.theta)<.30||goal.phi<.75)showView('front');
   }
   cameraUI={showStation};
+  function focusMonitor(){
+    if(monitorAnimation||window.pressBrowser.active())return;
+    press3D.monitor.getWorldPosition(targetGoal);
+    goal.theta=nearAngle(0,goal.theta);goal.phi=Math.PI/2;goal.zoom=12;
+    monitorAnimation=window.setTimeout(()=>{
+      monitorAnimation=0;
+      window.pressBrowser.open(({station}={})=>{
+        showView('front');
+        if(station&&state.station!==station)toggleStation(station);
+        canvas.focus({preventScroll:true});
+      });
+    },reduced?0:500);
+  }
   viewButtons.forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
   el('reset-view').addEventListener('click',()=>showView('front'));
   function fit(){
@@ -780,13 +1008,14 @@ function setupScene(){
     drawerRows.forEach(({row},i)=>row.classList.toggle('drop-ready',i===dragTarget));
   }
   function activate(action){
-    if(action?.type==='ink')refillInk(action.index);
+    if(action?.type==='monitor')focusMonitor();
+    else if(action?.type==='ink')refillInk(action.index);
     else if(action?.type==='drawer')toggleDrawer(action.index);
     else if(action?.type==='jam')clearJam(action.station);
     else if(action?.type==='station')toggleStation(action.station);
   }
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0||stockPointer!==null)return;
+    if(e.button!==0||stockPointer!==null||monitorAnimation)return;
     if(!pointers.size&&pick(e)?.type==='stock'){
       stockPointer=e.pointerId;canvas.setPointerCapture(e.pointerId);showDrag(e);return;
     }
@@ -795,6 +1024,7 @@ function setupScene(){
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
+    if(monitorAnimation)return;
     if(e.pointerId===stockPointer){showDrag(e);return;}
     const before=pointers.get(e.pointerId);
     if(!before){canvas.style.cursor=pick(e)?'pointer':'';return;}
@@ -817,11 +1047,12 @@ function setupScene(){
     activate(pick(e));
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,finishPointer);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.0016));},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(!monitorAnimation)changeZoom(Math.exp(-e.deltaY*.0016));},{passive:false});
   canvas.addEventListener('keydown',e=>{
     const directions={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.11],ArrowDown:[0,.11]};
     const d=directions[e.key];
-    if(d){e.preventDefault();goal.theta+=d[0];goal.phi=clamp(goal.phi+d[1],.08,1.55);customView();}
+    if(e.key==='m'||e.key==='M'){e.preventDefault();focusMonitor();}
+    else if(d){e.preventDefault();goal.theta+=d[0];goal.phi=clamp(goal.phi+d[1],.08,1.55);customView();}
     else if(['+','=','-'].includes(e.key)){e.preventDefault();changeZoom(e.key==='-'?.89:1.12);}
   });
   const projected=new T.Vector3();
@@ -833,7 +1064,7 @@ function setupScene(){
       projected.project(camera);
       const x=(1+projected.x)*width/2,y=(1-projected.y)*height/2;
       const bridge=button.dataset.station==='feed'||button.dataset.station==='output';
-      button.hidden=(bridge&&state.jam!==button.dataset.station&&state.open!==button.dataset.station)||Math.cos(orbit.theta)<.29||orbit.phi<.54||x<44||x>width-44||y<64||y>height-49;
+      button.hidden=Boolean(monitorAnimation)||(bridge&&state.jam!==button.dataset.station&&state.open!==button.dataset.station)||Math.cos(orbit.theta)<.29||orbit.phi<.54||x<44||x>width-44||y<64||y>height-49;
       button.style.left=x+'px';button.style.top=y+'px';
     }
   }
@@ -841,6 +1072,7 @@ function setupScene(){
   function frame(dt,now){
     const easing=reduced?1:1-Math.exp(-dt*13);
     for(const key of ['theta','phi','zoom'])orbit[key]+=(goal[key]-orbit[key])*easing;
+    target.lerp(targetGoal,easing);
     const ratio=width/height;
     const half=Math.max(3.05,7.30/ratio)/orbit.zoom;
     camera.left=-half*ratio;camera.right=half*ratio;camera.top=half;camera.bottom=-half;
