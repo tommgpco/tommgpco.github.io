@@ -1,15 +1,217 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Games</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10151b">
+  <meta name="description" content="Play Switchback Pass, run the Indigo 7500 press, or finish a print job on the Polar 92 E cutter.">
+  <title>My Games</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #10151b;
+      --surface: #19222d;
+      --border: #364453;
+      --text: #f6f3eb;
+      --secondary: #b9c5d0;
+      --orange: #ffc18a;
+      font: 16px/1.55 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 4% 0%, #26394b 0%, transparent 54%),
+        radial-gradient(ellipse at 100% 8%, #302622 0%, transparent 40%),
+        var(--background);
+    }
+
+    main {
+      width: min(1312px, 100%);
+      margin-inline: auto;
+      padding: clamp(32px, 6vw, 92px) clamp(18px, 4vw, 56px) 52px;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3.2rem, 8vw, 6.8rem);
+      font-weight: 800;
+      line-height: .98;
+      letter-spacing: -.075em;
+    }
+
+    h1 span { color: var(--orange); }
+
+    .intro p {
+      max-width: 55ch;
+      margin: 13px 0 0;
+      color: var(--secondary);
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(13px, 2vw, 24px);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .card {
+      --accent: var(--orange);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 15px 34px #080c1259;
+      transition: border-color .18s, transform .18s, box-shadow .18s;
+    }
+
+    .card.indigo { --accent: #8ddcef; }
+    .card.polar { --accent: #a9e1bf; }
+
+    .card:hover, .card:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 15px 42px #060a10a0;
+      transform: translateY(-3px);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .preview {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background: #222d38;
+    }
+
+    .preview img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .details {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 15px 17px 17px;
+    }
+
+    .category {
+      color: var(--accent);
+      font-size: .875rem;
+      font-weight: 650;
+    }
+
+    h2 {
+      margin: 2px 0 5px;
+      font-size: clamp(1.38rem, 2.4vw, 1.82rem);
+      line-height: 1.17;
+      letter-spacing: -.045em;
+    }
+
+    .description {
+      margin: 0 0 16px;
+      color: var(--secondary);
+      font-size: .94rem;
+    }
+
+    .play {
+      align-self: flex-start;
+      margin-top: auto;
+      padding: 5px 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--accent);
+      font-size: .875rem;
+      font-weight: 700;
+    }
+
+    .card:hover .play, .card:focus-visible .play {
+      color: var(--background);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 875px) {
+      .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 580px) {
+      .games { grid-template-columns: 1fr; gap: 17px; }
+      .intro { margin-bottom: 19px; padding-bottom: 17px; }
+      .details { padding: 13px 15px 15px; }
+      .description { margin-bottom: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card:hover, .card:focus-visible { transform: none; }
+    }
+  </style>
 </head>
 <body>
-  <h1>My Games</h1>
-  <ul>
-    <li><a href="switchbackpass/">SwitchbackPass</a></li>
-	<li><a href="indigo/">Indigo</a></li>
-  </ul>
+  <main>
+    <header class="intro">
+      <h1>My Games<span>.</span></h1>
+      <p>Race the mountain pass or take a shift on the print floor.</p>
+    </header>
+    <ul class="games" aria-label="Games">
+      <li>
+        <a class="card" href="./switchbackpass/" aria-labelledby="switchback-title" aria-describedby="switchback-description">
+          <div class="preview"><img src="./assets/screenshots/switchback-pass.webp" width="1200" height="675" alt="A motorcycle rounding a mountain bend in Switchback Pass."></div>
+          <div class="details">
+            <span class="category">Motorcycle racing</span>
+            <h2 id="switchback-title">Switchback Pass</h2>
+            <p class="description" id="switchback-description">Carve hairpins, pull off tricks, and beat the clock to the next checkpoint.</p>
+            <span class="play" aria-hidden="true">Play</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="card indigo" href="./indigo/" aria-labelledby="indigo-title" aria-describedby="indigo-description">
+          <div class="preview"><img src="./assets/screenshots/indigo-7500.webp" width="1200" height="675" alt="The Indigo 7500 press with its ink cabinet open."></div>
+          <div class="details">
+            <span class="category">Press operation</span>
+            <h2 id="indigo-title">Indigo 7500</h2>
+            <p class="description" id="indigo-description">Run the press, clear jams, and keep the paper and ink stocked.</p>
+            <span class="play" aria-hidden="true">Play</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="card polar" href="./polar/" aria-labelledby="polar-title" aria-describedby="polar-description">
+          <div class="preview"><img src="./assets/screenshots/polar-92e.webp" width="1200" height="675" alt="The Polar 92 E cutter with a printed sheet on the cut bed."></div>
+          <div class="details">
+            <span class="category">Print finishing</span>
+            <h2 id="polar-title">Polar 92 E</h2>
+            <p class="description" id="polar-description">Follow the crop marks, cut each lift, and sort the finished stacks.</p>
+            <span class="play" aria-hidden="true">Play</span>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </main>
 </body>
 </html>
