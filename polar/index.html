@@ -10,13 +10,22 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,select,input{font:inherit}button,select{color:var(--ink);border:1px solid #617385;border-radius:7px;background:#2e3b49}button{cursor:pointer;padding:8px 10px}button:enabled:hover{background:#45596d}button:disabled{opacity:.45;cursor:default}a{color:#ffd0a7}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}h1,h2,h3,p{margin:0}.muted,.rule{color:var(--muted);font-size:.875rem}.wide{width:100%}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .top{display:flex;align-items:center;gap:24px;min-height:60px;border-bottom:1px solid #35404a;padding:8px max(20px,calc((100vw - 1390px)/2))}.top .brand{color:var(--ink);text-decoration:none;font-weight:780;font-size:1.12rem}.top nav{display:flex;gap:14px;align-items:center;font-size:.9rem}.top nav span{color:var(--ink);font-weight:700}.top button{margin-left:auto;font-size:.86rem}
 main{max-width:1450px;padding:22px 22px 32px;margin:auto}.intro{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}.intro h1{font-size:clamp(2.65rem,6vw,4.6rem);letter-spacing:-.065em;line-height:1}.intro h1 span{color:var(--gold)}.intro p{color:var(--muted);margin-top:7px}.score{display:flex;gap:16px;border:1px solid var(--line);padding:8px 12px;border-radius:8px;background:var(--panel)}.score span{font-size:.77rem;color:var(--muted);white-space:nowrap}.score strong{display:block;font-variant-numeric:tabular-nums}
-.floor{display:grid;grid-template-columns:minmax(180px,1fr) minmax(440px,3fr) minmax(190px,1.15fr);gap:12px;align-items:start}.panel,.cutter{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.panel{padding:13px}.panel h2{font-size:1.08rem;margin-bottom:4px}.panel h3,.cut-station h3{font-size:1rem}.jobs{display:grid;gap:10px;margin:12px 0}.print-card{display:grid;text-align:left;gap:2px;padding:7px;touch-action:none;cursor:grab}.print-card span:last-child{font-size:.84rem;color:#d4dde6}.print-card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.print-card[data-done=true]{opacity:.65}.swatch{display:grid;gap:4px;height:55px;background:#eee7d6;padding:5px;border-radius:3px;pointer-events:none;margin-bottom:3px}.cards-print .swatch{grid-template-columns:1fr 1fr}.cards-print i{background:linear-gradient(130deg,#d86b46 35%,#f2ab66 35% 60%,#183d47 60%)}.cards-print i+i{background:linear-gradient(130deg,#3a6258 35%,#91bb89 35% 60%,#213e3b 60%)}.tags-print .swatch{grid-template-rows:1fr 1fr}.tags-print i{background:linear-gradient(90deg,#293e55 23%,#ddad5e 23% 66%,#ac4e4a 66%)}.tags-print i+i{background:linear-gradient(90deg,#5c3b66 23%,#d5a9ae 23% 66%,#47727b 66%)}.rule{margin-top:10px}.lift-choice{display:grid;gap:5px;margin:9px 0}.lift-choice button{text-align:left;font-size:.85rem}.lift-choice button[aria-pressed=true]{border-color:var(--gold)}
+.floor{display:grid;grid-template-columns:minmax(180px,1fr) minmax(440px,3fr) minmax(190px,1.15fr);gap:12px;align-items:start}.panel,.cutter{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}.panel{padding:13px}.panel h2{font-size:1.08rem;margin-bottom:4px}.panel h3,.cut-station h3{font-size:1rem}.jobs{display:grid;gap:10px;margin:12px 0}.print-card{display:grid;text-align:left;gap:2px;padding:7px;touch-action:none;cursor:grab}.print-card span:last-child{font-size:.84rem;color:#d4dde6}.print-card[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.print-card[data-done=true]{opacity:.65}.swatch{display:grid;gap:4px;height:55px;background:#eee7d6;padding:5px;border-radius:3px;pointer-events:none;margin-bottom:3px}.cards-print .swatch{grid-template-columns:1fr 1fr}.cards-print i{background:linear-gradient(130deg,#d86b46 35%,#f2ab66 35% 60%,#183d47 60%)}.cards-print i+i{background:linear-gradient(130deg,#3a6258 35%,#91bb89 35% 60%,#213e3b 60%)}.tags-print .swatch{grid-template:repeat(3,1fr)/repeat(2,1fr);gap:2px}.tags-print i{background:linear-gradient(90deg,#293e55 23%,#ddad5e 23% 66%,#ac4e4a 66%)}.tags-print i:nth-child(even){background:linear-gradient(90deg,#5c3b66 23%,#d5a9ae 23% 66%,#47727b 66%)}.rule{margin-top:10px}.lift-choice{display:grid;gap:5px;margin:9px 0}.lift-choice button{text-align:left;font-size:.85rem}.lift-choice button[aria-pressed=true]{border-color:var(--gold)}
 .machine{position:relative;height:clamp(145px,21vh,223px);background:radial-gradient(ellipse at 52% 33%,#5a6773,#323c47);overflow:hidden}#three-view,#three-view canvas{width:100%;height:100%;display:block}.machine p{position:absolute;left:12px;bottom:9px;border-radius:5px;background:#202934ef;padding:5px 8px;font-size:.83rem}.cut-station{padding:10px 12px}.bed-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.bed-head span{color:var(--muted);font-size:.84rem}.bed-head label{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:.87rem}.bed-head select{padding:5px;max-width:165px}.bed{border:1px solid #5d7285;border-radius:6px;overflow:hidden;background:#354453}.bed canvas{width:100%;height:clamp(175px,28vh,255px);display:block;touch-action:none;cursor:ns-resize}.drop-over{box-shadow:inset 0 0 0 2px var(--good);border-color:var(--good)!important}.step{display:grid;gap:2px;line-height:1.3;margin:8px 0}.step span{font-size:.85rem;color:var(--muted)}.position{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}.position input{flex:1;min-width:0;accent-color:#e89b5a}.bed-controls,.hold-row{display:grid;gap:7px;margin-top:6px}.bed-controls{grid-template-columns:1fr 1.12fr 1fr}.bed-controls button{font-size:.85rem;padding:5px}.bed-controls button[data-good=true]{color:var(--good)}.hold-row{grid-template-columns:1fr 1fr;gap:16px}.hold{background:#17222c;border:1px solid #d99155;touch-action:none;user-select:none;min-height:38px;font-weight:720}.hold:enabled:hover{background:#253847}.hold[data-held=true]{background:var(--gold);color:#241910}.hold kbd{font:inherit;font-size:.76rem;padding:1px 5px;border:1px solid currentColor;border-radius:3px;margin-left:4px}.hold-progress{height:4px;margin-top:5px;border-radius:5px;background:#394a58;overflow:hidden}.hold-progress i{display:block;height:100%;width:0%;background:var(--gold)}.hold-hint{color:var(--muted);font-size:.77rem;margin-top:4px}
 #trays{display:grid;gap:8px;margin-top:12px}.tray{min-height:78px;border:1px dashed #6a7c8e;border-radius:7px;background:#27333e;padding:8px}.tray strong,.piece strong{display:block;font-size:.9rem}.tray p,.piece span{font-size:.81rem;color:var(--muted)}.tray button{font-size:.78rem;margin-top:5px;padding:4px 6px}.tray-stock{display:flex;flex-direction:column-reverse;align-items:stretch;gap:2px;margin-top:5px}.tray-layer{padding:2px 6px;border-radius:3px;background:#d0e5db;color:#243b36;font-size:.76rem}.tray-layer.upper{background:#f0d4ad;color:#3d3021}.finished{border-top:1px solid #445460;margin-top:13px;padding-top:10px}.finished h3{margin-bottom:6px}#finished-pieces{display:grid;gap:5px}.piece{text-align:left;background:#384857;touch-action:none;cursor:grab}.piece[aria-pressed=true]{border-color:var(--gold)}.floor-message{min-height:24px;margin-top:10px;color:var(--muted);font-size:.92rem}
 footer{display:flex;justify-content:space-between;align-items:start;gap:10px;border-top:1px solid #41505d;margin-top:10px;padding-top:9px;color:var(--muted);font-size:.82rem}footer button{font-size:.82rem}details p{margin-top:6px}summary{cursor:pointer}
 dialog{color:var(--ink);width:min(480px,calc(100% - 24px));border:1px solid #eeb17a;border-radius:10px;background:#292d34;padding:18px}dialog::backdrop{background:#111820be}dialog span{color:var(--red);font-size:.83rem;font-weight:750}dialog h2{font-size:1.5rem;margin:4px 0}dialog p{color:var(--muted);margin-bottom:12px}dialog button{background:var(--gold);color:#22180f;font-weight:700}.drag-label{position:fixed;z-index:100;pointer-events:none;transform:translate(8px,8px);padding:5px 9px;background:#f6e9ce;color:#282317;border-radius:4px;box-shadow:0 3px 9px #0007}[hidden]{display:none!important}
 @media(max-width:900px){.floor{grid-template-columns:minmax(140px,.9fr) minmax(330px,2.25fr) minmax(145px,.9fr);gap:7px}.panel{padding:8px}}
 @media(max-width:665px){main{padding:16px 9px}.top{gap:8px;padding:8px 9px}.top .brand{display:none}.intro{align-items:start;flex-direction:column}.floor{grid-template-columns:1fr 1fr;gap:8px}.cutter{grid-column:1/-1;grid-row:2}.incoming{grid-column:1/-1}.outgoing{grid-column:1/-1}.jobs,#trays,#finished-pieces{grid-template-columns:1fr 1fr}.swatch{height:34px}.machine{height:155px}.panel .rule{margin-top:4px}.bed canvas{height:200px}.score{width:100%;justify-content:space-between}}
+.step{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:1.25em}
+#backstop-readout{font-variant-numeric:tabular-nums;text-align:right}
+#trays{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px solid #607183;border-radius:9px;background:#1b252f;box-shadow:inset 0 0 0 3px #2e3a46}
+.tray{min-height:71px;padding:6px;overflow-wrap:anywhere}.tray-stock{gap:2px}.tray-layer{padding:2px 4px}
+.outfeed{margin:7px 0;padding:7px 8px;border:1px solid #708397;border-radius:6px;background:#283644;font-size:.88rem}
+#finished-pieces{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+.bed canvas{cursor:grab}.bed canvas:active{cursor:grabbing}
+.piece{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center}
+.piece::before{content:'';grid-row:span 2;width:31px;height:20px;border:3px solid #f2e9d6;border-radius:2px;background:var(--print-color);box-shadow:0 2px #cabfa9,0 4px #ab9e8b}
 </style>
 </head>
 <body>
@@ -34,20 +43,20 @@ dialog{color:var(--ink);width:min(480px,calc(100% - 24px));border:1px solid #eeb
       <p class="muted">Select or drag a print to the cutter.</p>
       <div class="jobs">
         <button class="print-card cards-print" id="job-cards" data-job="cards" type="button" draggable="true"><span class="swatch" aria-hidden="true"><i></i><i></i></span><strong>Promo postcards</strong><span>420 sheets</span></button>
-        <button class="print-card tags-print" id="job-tags" data-job="tags" type="button" draggable="true"><span class="swatch" aria-hidden="true"><i></i><i></i></span><strong>Shelf-edge tags</strong><span>180 sheets</span></button>
+        <button class="print-card tags-print" id="job-tags" data-job="tags" type="button" draggable="true"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Shelf-edge tags</strong><span>180 sheets · 6 signs per sheet</span></button>
       </div>
       <div id="incoming-lifts"></div>
       <button id="load" class="wide" type="button" disabled>Load selected print</button>
-      <p class="rule">250 sheets per lift. Keep the bottom lift below the top lift on each tray.</p>
     </aside>
     <section class="cutter" aria-labelledby="machine-title">
       <h2 id="machine-title" class="sr-only">Cutter</h2>
       <div id="machine" class="machine" aria-label="3D model of the Polar 92 E"><div id="three-view"></div><p id="machine-readout">Awaiting material</p></div>
       <div class="cut-station">
         <div class="bed-head"><div><h3>Cut bed</h3><span id="bed-meta">Empty</span></div><label>Program<select id="program"><option value="">Select program</option><option value="cards">Postcards</option><option value="tags">Shelf-edge tags</option></select></label></div>
-        <div id="cutter-drop" class="bed" aria-label="Cutter drop zone"><canvas id="sheet" width="640" height="330" tabindex="0" aria-label="Cut bed diagram. Drag to set the cut position, or use the position slider."></canvas></div>
-        <div class="step"><strong id="step-name">Load a print</strong><span id="step-instruction">Choose uncut material from the left.</span></div>
-        <label class="position">Cut position <input id="position" type="range" min="0" max="1000" value="500" disabled></label>
+        <div id="cutter-drop" class="bed" aria-label="Cutter drop zone"><canvas id="sheet" width="640" height="330" tabindex="0" aria-label="Cut bed. Drag the paper toward the fixed knife line, or use the feed position slider."></canvas></div>
+        <div class="step"><strong id="step-name">Awaiting material</strong><span id="backstop-readout"></span></div>
+        <div class="outfeed" id="outfeed" hidden><strong>Cut stacks on the table</strong><div id="finished-pieces"></div></div>
+        <label class="position">Feed position <input id="position" type="range" min="0" max="720" value="300" disabled></label>
         <div class="bed-controls"><button type="button" id="rotate-left" disabled>Rotate left</button><button type="button" id="square" disabled>Square stack</button><button type="button" id="rotate-right" disabled>Rotate right</button></div>
         <div class="hold-row"><button class="hold" id="left-hold" data-hand="left" type="button" aria-label="Left cut button. Hold A on the keyboard." disabled>Left cut <kbd>A</kbd></button><button class="hold" id="right-hold" data-hand="right" type="button" aria-label="Right cut button. Hold L on the keyboard." disabled>Right cut <kbd>L</kbd></button></div>
         <div class="hold-progress" aria-hidden="true"><i id="hold-fill"></i></div>
@@ -55,10 +64,9 @@ dialog{color:var(--ink);width:min(480px,calc(100% - 24px));border:1px solid #eeb
       </div>
     </section>
     <aside class="panel outgoing" aria-labelledby="tray-heading">
-      <h2 id="tray-heading">Sorting trays</h2>
-      <p id="tray-hint" class="muted">Move each finished stack to its matching tray.</p>
-      <div id="trays"></div>
-      <div class="finished"><h3>Finished stacks</h3><div id="finished-pieces"><p class="muted">Stacks appear after the last cut.</p></div></div>
+      <h2 id="tray-heading">Sorting tray</h2>
+      <p id="tray-hint" class="muted">One spot for each printed design.</p>
+      <div id="trays" aria-label="Sorting tray spots"></div>
     </aside>
   </div>
   <div class="floor-message" id="floor-message" role="status">Pick a print to begin.</div>
@@ -199,47 +207,83 @@ function makeCutterView(host) {
 <script>
 'use strict';
 
-const MAX_LIFT=250;
+const MAX_LIFT=250,FEED_START=.30,FEED_MAX=.72;
+const rawBounds={left:.04,right:.91,top:.11,bottom:.93};
+const field={left:.23,right:.82,top:.21,bottom:.75};
+const mid=.50,rowOne=.43,rowTwo=.58;
+const printColors=['#a04833','#2b5b51','#273e55','#613f61','#935322','#376379'];
+const printHighlights=['#ffd393','#aed199','#f5c875','#eab8b4','#ffce99','#add9e3'];
+// A program gives the backstop depth from the rear edge of the remaining stock.
+// Only a correctly oriented, seated stack will put the right crop marks at the knife.
+const trimLeft={axis:'x',at:field.left,turn:3};
+const trimBottom={axis:'y',at:field.bottom,turn:0};
+const trimRight={axis:'x',at:field.right,turn:1};
+const trimTop={axis:'y',at:field.top,turn:2};
 const RUNS={
-  cards:{name:'Promo postcards',sheets:420,parts:['A','B'],steps:['W','N','E','S','V']},
-  tags:{name:'Shelf-edge tags',sheets:180,parts:['A','B'],steps:['S','W','N','E','H']}
+  cards:{name:'Promo postcards',sheets:420,parts:['A','B'],steps:[
+    trimLeft,trimTop,trimRight,trimBottom,{axis:'x',at:mid,turn:1,front:[1],rear:[0]}]},
+  tags:{name:'Shelf-edge tags',sheets:180,parts:['A','B','C','D','E','F'],steps:[
+    trimBottom,trimLeft,trimTop,trimRight,{axis:'x',at:mid,turn:1,park:true},
+    {axis:'y',at:rowTwo,turn:0,front:[4]},
+    {axis:'y',at:rowOne,turn:0,front:[2],rear:[0],next:true},
+    {axis:'y',at:rowTwo,turn:0,front:[5]},
+    {axis:'y',at:rowOne,turn:0,front:[3],rear:[1]}]}
 };
-const CUTS={
- W:{name:'Trim left edge',edge:'left',turn:1,line:[.26,.13,.26,.87]},
- N:{name:'Trim top edge',edge:'top',turn:0,line:[.15,.25,.85,.25]},
- E:{name:'Trim right edge',edge:'right',turn:3,line:[.74,.13,.74,.87]},
- S:{name:'Trim bottom edge',edge:'bottom',turn:2,line:[.15,.75,.85,.75]},
- V:{name:'Split the postcard field',edge:'left',turn:1,line:[.50,.25,.50,.75]},
- H:{name:'Split the shelf-tag field',edge:'top',turn:0,line:[.26,.50,.74,.50]}
-};
-const freshRun=()=>({trays:[[],[]],cut:[],sorted:false});
-const game={selected:null,lift:null,step:0,turn:0,position:.50,square:false,program:'',pending:[],
-  carried:null,reprints:0,sorting:0,runs:{cards:freshRun(),tags:freshRun()}};
-const rollMap=(x,y,turn)=>[[x,y],[1-y,x],[1-x,1-y],[y,1-x]][turn];
+function freshRun(run){return {trays:run.parts.map(()=>[]),cut:[],split:false,sorted:false};}
+function freshScorecard(){return {cards:freshRun(RUNS.cards),tags:freshRun(RUNS.tags)};}
+const game={selected:null,lift:null,step:0,turn:0,feed:FEED_START,lateral:0,square:false,program:'',
+  paper:null,parked:null,pending:[],carried:null,reprints:0,sorting:0,runs:freshScorecard()};
+function rollMap(x,y,turn){
+  switch(turn){
+    case 1:return [1-y,x];
+    case 2:return [1-x,1-y];
+    case 3:return [y,1-x];
+    default:return [x,y];
+  }
+}
 const limit=(x,min,max)=>Math.min(max,Math.max(min,x));
 const currentRun=()=>RUNS[game.selected];
 const plan=()=>RUNS[game.program]?.steps[game.step];
 const liftNames=run=>run.sheets>MAX_LIFT?['bottom','top']:['full'];
 const liftCount=(run,lift)=>lift==='full'?run.sheets:lift==='bottom'?Math.ceil(run.sheets/2):Math.floor(run.sheets/2);
+function resetPosition(){game.feed=FEED_START;game.lateral=0;}
 function beginLift(lift){
-  game.lift=lift;game.step=0;game.turn=0;game.position=.50;game.square=false;
+  game.lift=lift;game.step=0;game.turn=0;game.square=false;
+  game.paper={...rawBounds};game.parked=null;
+  resetPosition();
+}
+function rotatedBounds(paper,turn){
+  const a=rollMap(paper.left,paper.top,turn),b=rollMap(paper.right,paper.bottom,turn);
+  return {left:Math.min(a[0],b[0]),right:Math.max(a[0],b[0]),top:Math.min(a[1],b[1]),bottom:Math.max(a[1],b[1])};
+}
+function backstop(cut,paper){
+  const [x,y]=cut.axis==='x'?[cut.at,paper.top]:[paper.left,cut.at];
+  return rollMap(x,y,cut.turn)[1]-rotatedBounds(paper,cut.turn).top;
+}
+function slicePaper(paper,cut){
+  const a={...paper},b={...paper};
+  if(cut.axis==='x'){a.right=cut.at;b.left=cut.at;}
+  else{a.bottom=cut.at;b.top=cut.at;}
+  return cut.turn>=2?{rear:b,front:a}:{rear:a,front:b};
 }
 function gradeCut(){
-  const cut=CUTS[plan()];
+  const run=currentRun();
+  if(liftCount(run,game.lift)>MAX_LIFT){
+    return {kind:'oversize',reason:`${run.sheets} sheets jammed the clamp. The cutter takes up to ${MAX_LIFT} sheets per lift.`};
+  }
   if(game.program!==game.selected)return {kind:'reprint',reason:'The selected program doesn’t match the print on the bed.'};
-  if(!game.square)return {kind:'reprint',reason:'The sheets were crooked. Square the lift before the first cut.'};
+  if(!game.square)return {kind:'reprint',reason:'The lift was crooked when it reached the knife.'};
   const order=game.runs[game.selected].cut;
-  if(game.lift==='top'&&!order.includes('bottom'))return {kind:'sorting',reason:'You cut the top lift first. The bottom lift goes through first so the stacks stay in order.'};
-  const expected=rollMap(cut.line[0],cut.line[1],cut.turn)[1];
-  if(game.turn!==cut.turn)return {kind:'reprint',reason:'The paper was rotated the wrong way for that step.'};
-  if(Math.abs(game.position-expected)>.022)return {kind:'reprint',reason:'The cut missed the crop marks. Set the line through the highlighted marks.'};
+  if(game.lift==='top'&&!order.includes('bottom'))return {kind:'sorting',reason:'The top lift went through before the bottom lift.'};
+  if(game.turn!==plan().turn)return {kind:'reprint',reason:'The paper was rotated the wrong way.'};
+  if(game.feed>.009)return {kind:'reprint',reason:'The stack stopped short of the backstop. The cut missed the crop marks.'};
   return null;
 }
-function gradeStack(piece,tray){
-  const run=RUNS[piece.job],target=game.runs[piece.job].trays[tray];
-  if(piece.part!==tray)return 'That stack belongs in tray '+run.parts[piece.part]+'.';
-  const expected=run.sheets>MAX_LIFT?(target.length===0?'bottom':'top'):'full';
-  return piece.lift===expected?'':'The bottom lift goes on the tray first. The top lift goes directly on top.';
+function gradeStack(piece,spot){
+  const run=RUNS[piece.job],layers=game.runs[piece.job].trays[spot];
+  if(piece.part!==spot)return `Stack ${run.parts[piece.part]} belongs in spot ${run.parts[piece.part]} on this tray.`;
+  const expected=run.sheets>MAX_LIFT?(layers.length===0?'bottom':'top'):'full';
+  return piece.lift===expected?'':'The bottom lift belongs under the top lift.';
 }
 
 const get=id=>document.getElementById(id);
@@ -249,7 +293,6 @@ const machineDraw=makeCutterView(get('three-view'));
 const keys = new Set(),touch=new Map();
 const buttons={left:get('left-hold'),right:get('right-hold')};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rawBounds={left:.15,right:.85,top:.13,bottom:.87};
 let heldAt=0,cycleStart=0,committed=false,armed=true,drag=null,guidePointer=null;
 let sound=true,audio=null,noise=null;
 const isBusy=()=>Boolean(cycleStart);
@@ -309,7 +352,7 @@ function node(tag,text,parent,css){
 function tell(message){get('floor-message').textContent=message;}
 function selectJob(id){
   if(isBusy()||game.pending.length||game.lift){
-    if(id!==game.selected)tell('Finish the lift on the cutter and move both stacks before changing jobs.');
+    if(id!==game.selected)tell('Finish the lift on the cutter and move its finished stacks before changing jobs.');
     return;
   }
   game.selected=id;game.carried=null;update();
@@ -320,46 +363,54 @@ function loadJob(id){
   }
   selectJob(id);
   if(game.selected!==id||game.runs[id].sorted)return;
-  const run=currentRun();
-  if(run.sheets>MAX_LIFT&&!game.runs[id].split){
-    tell('420 sheets is over the limit. Split the job into two lifts first.');return;
-  }
-  const lift=liftNames(run).find(name=>!game.runs[id].cut.includes(name));
+  const record=game.runs[id];
+  const lifts=record.split?liftNames(currentRun()):['full'];
+  const lift=lifts.find(name=>!record.cut.includes(name));
   if(lift)loadLift(id,lift);
 }
 function loadLift(id,lift){
   if(game.lift||game.pending.length||isBusy())return;
   selectJob(id);
   if(game.runs[id].sorted||game.runs[id].cut.includes(lift))return;
-  beginLift(lift);tell('Square the loaded lift and set the first cut.');update();
+  beginLift(lift);tell('Lift loaded.');update();
 }
-function placePiece(index,tray){
+function placePiece(index,spot){
   if(isBusy()||dialog.open)return;
   const piece=game.pending.find(item=>item.part===index);
   if(!piece)return;
-  const error=gradeStack(piece,tray);
+  const error=gradeStack(piece,spot);
   if(error){report({kind:'sorting',reason:error});return;}
   const record=game.runs[piece.job];
-  record.trays[tray].push(piece.lift);
+  record.trays[spot].push(piece.lift);
   game.pending=game.pending.filter(item=>item!==piece);game.carried=null;
-  if(!game.pending.length){
-    record.sorted=record.trays.every(t=>t.length===liftNames(RUNS[piece.job]).length);
+  if(game.pending.length)tell('Stack placed.');
+  else if(game.lift)tell('Stack placed. Cutter ready.');
+  else{
+    record.sorted=record.trays.every(layers=>layers.length===liftNames(RUNS[piece.job]).length);
     const done=Object.values(game.runs).every(run=>run.sorted);
     tell(done?'Shift complete. Both jobs are cut and stacked in order.':
-      record.sorted?RUNS[piece.job].name+' is finished.':'Bottom lift sorted. Load the top lift.');
-  }else tell('Stack placed. Move the other stack to its matching tray.');
+      record.sorted?RUNS[piece.job].name+' is finished.':'Bottom lift sorted.');
+  }
   update();
 }
 function report(result){
-  if(result.kind==='reprint'){
-    game.reprints++;beginLift(game.lift);
-  }else{
+  const sorting=result.kind==='sorting';
+  if(sorting){
     game.sorting++;
-    if(!game.pending.length){game.lift=null;game.step=0;}
+    if(!game.pending.length){game.lift=null;game.paper=null;game.parked=null;game.step=0;}
+  }else{
+    game.reprints++;
+    const record=game.runs[game.selected];
+    record.trays=record.trays.map(layers=>layers.filter(lift=>lift!==game.lift));
+    game.pending=[];game.carried=null;
+    if(result.kind==='oversize'){game.lift=null;game.paper=null;game.parked=null;game.step=0;}
+    else beginLift(game.lift);
   }
-  get('incident-kind').textContent=result.kind==='reprint'?'REPRINT REQUIRED':'SORTING FLOOR ERROR';
-  get('incident-title').textContent=result.kind==='reprint'?'Well, there goes that lift.':'You had one job: keep it in order.';
-  get('incident-detail').textContent=result.reason+(result.kind==='reprint'?' A replacement lift is on the bed.':' Put the stacks back in sequence.');
+  const title=result.kind==='oversize'?'That lift won’t fit.':sorting?'You had one job: keep it in order.':'Well, there goes that lift.';
+  const detail=result.kind==='oversize'?' The replacement is back on the left.':sorting?'':' The replacement lift is on the bed.';
+  get('incident-kind').textContent=sorting?'SORTING FLOOR ERROR':'REPRINT REQUIRED';
+  get('incident-title').textContent=title;
+  get('incident-detail').textContent=result.reason+detail;
   releaseAll();dialog.showModal();update();
 }
 get('incident-ok').addEventListener('click',()=>dialog.close());
@@ -368,14 +419,20 @@ dialog.addEventListener('close',()=>update());
 function commitCut(){
   const result=gradeCut();
   if(result){report(result);return;}
+  const cut=plan(),run=currentRun(),id=game.selected,lift=game.lift;
+  const {rear,front}=slicePaper(game.paper,cut);
+  if(cut.park)game.parked=front;
+  for(const part of [...(cut.front??[]),...(cut.rear??[])]){
+    game.pending.push({job:id,part,lift,count:liftCount(run,lift)});
+  }
+  game.paper=cut.next?game.parked:rear;
+  if(cut.next)game.parked=null;
   game.step++;
-  if(game.step===currentRun().steps.length){
-    const id=game.selected,lift=game.lift;
-    game.runs[id].cut.push(lift);
-    game.pending=[0,1].map(part=>({job:id,part,lift,count:liftCount(currentRun(),lift)}));
-    game.lift=null;
-    tell('Both stacks are ready. Lift each one onto its matching tray.');
-  }else tell('Cut complete. Set the next crop mark.');
+  resetPosition();
+  if(game.step===run.steps.length){
+    game.runs[id].cut.push(lift);game.lift=null;game.paper=null;
+  }
+  tell(game.pending.length?'Finished stack on the table.':cut.park?'A strip is set aside.':'Trim complete.');
   update();
 }
 
@@ -432,24 +489,38 @@ program.addEventListener('change',()=>{
   update();
 });
 for(const [id,step] of [['rotate-left',3],['rotate-right',1]]){
-  get(id).addEventListener('click',()=>{if(game.lift&&!isBusy()){game.turn=(game.turn+step)%4;update();}});
+  get(id).addEventListener('click',()=>{if(game.lift&&!isBusy()){game.turn=(game.turn+step)%4;resetPosition();update();}});
 }
 get('square').addEventListener('click',()=>{if(game.lift&&!isBusy()){game.square=true;tell('Stack squared.');update();}});
-position.addEventListener('input',()=>{game.position=Number(position.value)/1000;drawBed();});
-function setGuide(event){
-  const bounds=bed.getBoundingClientRect();
-  const side=Math.min(bounds.width,bounds.height)*.98;
-  const relative=(event.clientY-bounds.top-(bounds.height-side)/2)/side;
-  game.position=limit(relative,0,1);position.value=Math.round(game.position*1000);drawBed();
+function setFeed(value){
+  game.feed=limit(value,0,FEED_MAX);
+  position.value=Math.round(game.feed*1000);
+  get('step-name').textContent=game.feed===0?'At the backstop':'On the table';
+  drawBed();
 }
+position.addEventListener('input',()=>setFeed(Number(position.value)/1000));
+function bedScale(w,h){return Math.min(w*.88,h*.75);}
 bed.addEventListener('pointerdown',event=>{
-  if(event.button!==0||!game.lift||isBusy()||drag)return;
-  guidePointer=event.pointerId;bed.setPointerCapture(event.pointerId);setGuide(event);
+  if(event.button!==0||!game.paper||game.pending.length||isBusy()||drag)return;
+  guidePointer={id:event.pointerId,x:event.clientX,y:event.clientY};
+  bed.setPointerCapture(event.pointerId);
 });
-bed.addEventListener('pointermove',event=>{if(guidePointer===event.pointerId)setGuide(event);});
+bed.addEventListener('pointermove',event=>{
+  if(guidePointer?.id!==event.pointerId)return;
+  const bounds=bed.getBoundingClientRect(),scale=bedScale(bounds.width,bounds.height);
+  game.lateral=limit(game.lateral+(event.clientX-guidePointer.x)/scale,-.24,.24);
+  setFeed(game.feed+(event.clientY-guidePointer.y)/scale);
+  guidePointer.x=event.clientX;guidePointer.y=event.clientY;
+});
 for(const type of ['pointerup','pointercancel','lostpointercapture']){
-  bed.addEventListener(type,event=>{if(guidePointer===event.pointerId)guidePointer=null;});
+  bed.addEventListener(type,event=>{if(guidePointer?.id===event.pointerId)guidePointer=null;});
 }
+bed.addEventListener('keydown',event=>{
+  if(!game.paper||game.pending.length||isBusy())return;
+  if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+    event.preventDefault();setFeed(game.feed+(event.key==='ArrowUp'?-.05:.05));
+  }
+});
 
 function releaseAll(){
   keys.clear();touch.clear();heldAt=0;
@@ -494,70 +565,87 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll(
 
 get('reset-shift').addEventListener('click',()=>{
   if(isBusy())return;
-  game.runs={cards:freshRun(),tags:freshRun()};game.selected=null;game.lift=null;game.pending=[];
+  game.runs=freshScorecard();game.selected=null;game.lift=null;game.pending=[];game.paper=null;game.parked=null;
   game.carried=null;game.program='';game.step=0;game.reprints=0;game.sorting=0;program.value='';
   releaseAll();tell('Pick a print to begin.');update();
 });
 
 function drawBed(){
-  const w=bed.width/devicePixelRatioForBed(),h=bed.height/devicePixelRatioForBed();
-  const scale=devicePixelRatioForBed();
+  const scale=devicePixelRatioForBed(),w=bed.width/scale,h=bed.height/scale;
+  const size=bedScale(w,h),blade=h*.42,lip=blade-size*.045;
   ctx.setTransform(scale,0,0,scale,0,0);
-  const side=Math.min(w,h)*.98,cx=(w-side)/2,cy=(h-side)/2;
-  const point=(x,y)=>[cx+x*side,cy+y*side];
-  const rotated=(x,y)=>point(...rollMap(x,y,game.turn));
-  const segment=(a,b)=>{ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();};
-  ctx.clearRect(0,0,w,h);ctx.fillStyle='#314452';ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='#526674';ctx.lineWidth=1;
-  for(let x=14;x<w;x+=18)for(let y=12;y<h;y+=18){
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#334856';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#607483';ctx.lineWidth=1;
+  for(let x=14;x<w;x+=18)for(let y=blade+14;y<h;y+=18){
     ctx.beginPath();ctx.arc(x,y,.9,0,Math.PI*2);ctx.stroke();
   }
-  if(!game.lift){
-    ctx.fillStyle='#edf2f3';ctx.font='600 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(game.pending.length?'Move the finished stacks to the trays':'Drop a print or lift here',w/2,h/2);
-    return;
+  if(game.paper){
+    const paper=game.paper,turned=rotatedBounds(paper,game.turn),cut=plan();
+    const depth=cut?backstop(cut,paper):.48;
+    const x0=w/2+size*(game.lateral-(turned.left+turned.right)/2);
+    const y0=blade+size*(game.feed-depth-turned.top);
+    const point=(x,y)=>{
+      const [u,v]=rollMap(x,y,game.turn);
+      return [x0+u*size,y0+v*size];
+    };
+    ctx.save();
+    ctx.translate(...point(0,0));ctx.rotate(game.turn*Math.PI/2);ctx.scale(size,size);
+    const width=paper.right-paper.left,height=paper.bottom-paper.top;
+    const rect=(x,y,ww,hh)=>ctx.fillRect(x,y,ww,hh);
+    if(!game.square){
+      ctx.fillStyle='#c4bba7';
+      for(const angle of [.025,-.026]){
+        ctx.save();ctx.translate(.5,.5);ctx.rotate(angle);ctx.translate(-.5,-.5);
+        rect(paper.left,paper.top,width,height);ctx.restore();
+      }
+    }
+    ctx.fillStyle='#f2e9d6';rect(paper.left,paper.top,width,height);
+    ctx.beginPath();ctx.rect(paper.left,paper.top,width,height);ctx.clip();
+    const cards=game.selected==='cards';
+    const rows=cards?[field.top,field.bottom]:[field.top,rowOne,rowTwo,field.bottom];
+    const columns=[field.left,mid,field.right];
+    for(let row=0;row<rows.length-1;row++)for(let col=0;col<2;col++){
+      const index=row*2+col,x=columns[col]+.014,y=rows[row]+.012;
+      const cw=columns[col+1]-x-.014,ch=rows[row+1]-y-.012;
+      ctx.fillStyle=printColors[index];rect(x,y,cw,ch);
+      ctx.fillStyle=printHighlights[index];
+      rect(x+.012,y+.013,cw-.024,ch*.27);
+      ctx.save();ctx.scale(1/size,1/size);
+      ctx.fillStyle='#fff1d2';ctx.font=`bold ${Math.round(size*(cards?.056:.036))}px system-ui`;ctx.textAlign='center';
+      ctx.fillText((cards?['SALE','FRESH']:['2 / $5','$3.99','99¢','3 / $8','$4.49','2 / $7'])[index],(x+cw/2)*size,(y+ch*.66)*size);
+      ctx.font=`bold ${Math.max(5,Math.round(size*.025))}px system-ui`;
+      ctx.fillText(currentRun().parts[index],(x+cw/2)*size,(y+ch*.88)*size);
+      ctx.restore();
+    }
+    ctx.strokeStyle='#252e36';ctx.lineWidth=.006;
+    const mark=(x,y,endX,endY)=>{
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(endX,endY);ctx.stroke();
+    };
+    for(const x of columns)if(x>paper.left+.004&&x<paper.right-.004){
+      mark(x,paper.top+.004,x,paper.top+.045);
+      mark(x,paper.bottom-.045,x,paper.bottom-.004);
+    }
+    for(const y of rows)if(y>paper.top+.004&&y<paper.bottom-.004){
+      mark(paper.left+.004,y,paper.left+.046,y);
+      mark(paper.right-.046,y,paper.right-.004,y);
+    }
+    ctx.restore();
   }
-  const bounds={...rawBounds};
-  currentRun().steps.slice(0,game.step).forEach(code=>{
-    if(code==='W')bounds.left=.26;
-    if(code==='E')bounds.right=.74;
-    if(code==='N')bounds.top=.25;
-    if(code==='S')bounds.bottom=.75;
-  });
-  ctx.save();
-  ctx.translate(w/2,h/2);ctx.rotate(game.turn*Math.PI/2);
-  const px=x=>(x-.5)*side,py=y=>(y-.5)*side;
-  const rect=(x,y,ww,hh)=>ctx.fillRect(px(x),py(y),ww*side,hh*side);
-  if(!game.square){
-    ctx.fillStyle='#c4bba7';ctx.save();ctx.rotate(.035);rect(bounds.left,bounds.top,bounds.right-bounds.left,bounds.bottom-bounds.top);ctx.restore();
-    ctx.save();ctx.rotate(-.04);rect(bounds.left,bounds.top,bounds.right-bounds.left,bounds.bottom-bounds.top);ctx.restore();
+
+  // The housing covers the rear of the loaded lift. The fixed line and its
+  // sight window are drawn over the paper, independent of feed position.
+  const housing=ctx.createLinearGradient(0,0,0,lip);
+  housing.addColorStop(0,'#27333e');housing.addColorStop(1,'#17232d');
+  ctx.fillStyle=housing;ctx.fillRect(0,0,w,lip);
+  ctx.fillStyle='#70818e';ctx.fillRect(0,lip-3,w,3);
+  ctx.strokeStyle='#ff8d81';ctx.lineWidth=1.7;ctx.setLineDash([7,5]);
+  ctx.beginPath();ctx.moveTo(9,blade);ctx.lineTo(w-9,blade);ctx.stroke();ctx.setLineDash([]);
+  ctx.textAlign='center';ctx.font='600 13px system-ui';ctx.fillStyle='#d7e5eb';
+  ctx.fillText('Cutter throat',w/2,Math.max(17,lip*.45));
+  if(!game.paper){
+    ctx.fillStyle='#edf2f3';ctx.font='600 15px system-ui';
+    ctx.fillText(game.pending.length?'Finished stacks at the outfeed':'Drop a print or lift here',w/2,h*.73);
   }
-  ctx.fillStyle='#f0e9d9';rect(bounds.left,bounds.top,bounds.right-bounds.left,bounds.bottom-bounds.top);
-  ctx.beginPath();ctx.rect(px(bounds.left),py(bounds.top),(bounds.right-bounds.left)*side,(bounds.bottom-bounds.top)*side);ctx.clip();
-  const cards=game.selected==='cards';
-  for(let i=0;i<2;i++){
-    const x=cards?.265+i*.24:.266,y=cards?.256:.256+i*.246;
-    const pw=cards?.23:.468,ph=cards?.488:.237;
-    ctx.fillStyle=(cards?['#ae4b38','#2b5b51']:['#273e55','#613f61'])[i];rect(x,y,pw,ph);
-    ctx.fillStyle=(cards?['#f6b575','#aed199']:['#f5c875','#eab8b4'])[i];rect(x+.018,y+.018,pw-.036,ph*.30);
-    ctx.fillStyle='#fff1d2';ctx.font=`bold ${Math.round(side*.065)}px system-ui`;ctx.textAlign='center';
-    ctx.fillText(cards?['SALE','FRESH'][i]:['2 / $5','$3.99'][i],px(x+pw/2),py(y+ph*.62));
-    rect(x+.024,y+ph*.75,pw*.63,.008);
-    rect(x+.024,y+ph*.82,pw*.48,.006);
-  }
-  ctx.restore();
-  const crop=plan();
-  for(const code of ['W','N','E','S',game.selected==='cards'?'V':'H']){
-    if(currentRun().steps.slice(0,game.step).includes(code))continue;
-    const [x,y,a,b]=CUTS[code].line;
-    ctx.strokeStyle=code===crop?'#ffc287':'#a6bfcc';ctx.lineWidth=code===crop?3:1.4;
-    segment(rotated(x,y),rotated(x+(a-x)*.14,y+(b-y)*.14));
-    segment(rotated(a+(x-a)*.14,b+(y-b)*.14),rotated(a,b));
-  }
-  const cutY=point(.5,game.position)[1];
-  ctx.strokeStyle='#f37370';ctx.lineWidth=1.7;ctx.setLineDash([7,5]);
-  segment([Math.max(6,cx-19),cutY],[Math.min(w-6,cx+side+19),cutY]);ctx.setLineDash([]);
-  ctx.fillStyle='#ffc4b8';ctx.beginPath();ctx.moveTo(cx-6,cutY);ctx.lineTo(cx-15,cutY-4);ctx.lineTo(cx-15,cutY+4);ctx.fill();
 }
 function devicePixelRatioForBed(){return Math.min(devicePixelRatio||1,2);}
 function fitBed(){
@@ -579,8 +667,11 @@ function update(){
     const group=node('div','',incoming,'lift-choice');
     if(!record.split){
       const split=node('button','Split into two lifts',group);
-      split.disabled=Boolean(game.lift||game.pending.length||isBusy());
-      split.addEventListener('click',()=>{record.split=true;tell('Two 210-sheet lifts. Start with the bottom lift.');update();});
+      split.disabled=Boolean(game.pending.length||isBusy()||(game.lift&&(game.lift!=='full'||game.step!==0)));
+      split.addEventListener('click',()=>{
+        record.split=true;game.lift=null;game.paper=null;
+        tell('Two 210-sheet lifts.');update();
+      });
     }else for(const lift of ['bottom','top']){
       const label=(lift==='bottom'?'Bottom lift':'Top lift')+' · '+liftCount(run,lift);
       const item=node('button',label,group);item.disabled=record.cut.includes(lift)||Boolean(game.lift||game.pending.length);
@@ -588,11 +679,11 @@ function update(){
       item.addEventListener('click',()=>loadLift(id,lift));dragSource(item,{kind:'lift',job:id,lift},label);
     }
   }
-  get('load').disabled=!run||Boolean(record.sorted||game.lift||game.pending.length||isBusy()||(run.sheets>MAX_LIFT&&!record.split));
+  get('load').disabled=!run||Boolean(record.sorted||game.lift||game.pending.length||isBusy());
   program.disabled=isBusy()||Boolean(game.pending.length||(game.lift&&game.step>0));
-  position.disabled=!game.lift||isBusy();
-  position.value=Math.round(game.position*1000);
-  for(const id of ['rotate-left','rotate-right','square'])get(id).disabled=!game.lift||isBusy();
+  position.disabled=!game.lift||Boolean(game.pending.length)||isBusy();
+  position.value=Math.round(game.feed*1000);
+  for(const id of ['rotate-left','rotate-right','square'])get(id).disabled=!game.lift||Boolean(game.pending.length)||isBusy();
   get('square').dataset.good=String(game.square&&Boolean(game.lift));
   get('square').textContent=game.square&&game.lift?'Stack squared':'Square stack';
   for(const button of Object.values(buttons))button.disabled=!canCut();
@@ -600,20 +691,18 @@ function update(){
     ?`${run.name} · ${liftCount(run,game.lift)} sheets${game.lift==='full'?'':' · '+game.lift+' lift'}`
     :game.pending.length?'Cutting complete':'Empty';
   get('machine-readout').textContent=game.lift&&game.program
-    ?`${RUNS[game.program].name} · Step ${game.step+1} of 5`
-    :game.lift?'Select a program':'Awaiting material';
-  const cut=CUTS[plan()];
-  const step=get('step-name'),instruction=get('step-instruction');
-  if(game.lift&&cut){
-    step.textContent=cut.name;
-    instruction.textContent=`Put the print’s ${cut.edge} edge at the top. Slide the red line through the amber crop marks.`;
-  }else if(game.lift){step.textContent='Select a program';instruction.textContent='Match the program to the loaded print.';}
-  else if(game.pending.length){step.textContent='Sort the cut stacks';instruction.textContent='Drag each stack onto its matching tray.';}
-  else{step.textContent='Load a print';instruction.textContent='Choose uncut material from the left.';}
+    ?`${RUNS[game.program].name} · Cut ${game.step+1} of ${RUNS[game.program].steps.length}`
+    :game.lift?'Program idle':'Awaiting material';
+  const cut=plan();
+  get('step-name').textContent=game.pending.length?'Outfeed occupied':
+    game.paper?(game.feed===0?'At the backstop':'On the table'):'Awaiting material';
+  get('backstop-readout').textContent=game.paper&&cut
+    ?'Backstop '+String(Math.round(backstop(cut,game.paper)*1000)).padStart(3,'0'):'';
   const trays=get('trays');trays.replaceChildren();
-  for(let i=0;i<2;i++){
+  get('tray-hint').textContent=run?run.name:'One spot for each printed design.';
+  for(let i=0;i<(run?.parts.length??0);i++){
     const tray=node('div','',trays,'tray');tray.dataset.tray=i;
-    node('strong','Tray '+['A','B'][i],tray);
+    node('strong','Spot '+run.parts[i],tray);
     const piles=node('div','',tray,'tray-stock');
     const layers=record?.trays[i]??[];
     if(!layers.length)node('p','Empty',tray);
@@ -624,10 +713,12 @@ function update(){
     }
   }
   const pieces=get('finished-pieces');pieces.replaceChildren();
-  if(!game.pending.length)node('p','Stacks appear after the last cut.',pieces,'muted');
+  get('outfeed').hidden=!game.pending.length;
   for(const piece of game.pending){
     const label='Stack '+RUNS[piece.job].parts[piece.part];
-    const button=node('button','',pieces,'piece');node('strong',label,button);
+    const button=node('button','',pieces,'piece');
+    button.style.setProperty('--print-color',printColors[piece.part]);
+    node('strong',label,button);
     node('span',`${piece.count} sheets${piece.lift==='full'?'':' · '+piece.lift+' lift'}`,button);
     button.setAttribute('aria-pressed',String(game.carried===piece.part));
     button.addEventListener('click',()=>{
