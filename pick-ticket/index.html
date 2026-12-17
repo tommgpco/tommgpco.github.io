@@ -25,11 +25,14 @@ main{max-width:1500px;margin:auto;padding:0 clamp(8px,2.6vw,36px) 20px}
 .hud-top{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:11px}
 .badge{padding:5px 8px;color:#f1f0dc;background:#1a2827e8;border:1px solid #7b8e75;border-radius:4px;font:700 .72rem/1.3 ui-monospace,monospace}
 .hud-top #place{color:var(--mint)}
-.scanner{position:absolute;right:11px;top:45px;width:min(218px,68%);padding:8px 10px;border:1px solid #789077;border-radius:6px;background:#182821ed;color:#dfecd1;box-shadow:0 4px 16px #17201b75;font:700 .73rem/1.35 ui-monospace,monospace}
+.scanner{position:absolute;right:11px;top:45px;width:min(218px,68%);padding:8px 10px;border:1px solid #789077;border-radius:6px;background:#182821ed;color:#dfecd1;box-shadow:0 4px 16px #17201b75;font:700 .73rem/1.35 ui-monospace,monospace;text-align:left;pointer-events:auto;cursor:zoom-in}
+.scanner:hover{background:#23382b;border-color:#cfe8ac}
+.scanner-zoom{display:block;margin-top:6px;color:#e5edce;text-align:right;font-size:.69rem}
+.scanner-zoom kbd{font:inherit;margin-left:3px}
 .scan-head,.scan-split{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .scan-head strong{font-size:1.02rem}
 #scanner-aisle{color:#17281d;background:#cfe8ac;border-radius:3px;padding:1px 4px;white-space:nowrap}
-#scanner-summary{margin:3px 0 0;color:#bdcbb9}
+#scanner-summary{display:block;margin:3px 0 0;color:#bdcbb9}
 #scanner-splits{margin-top:5px;border-top:1px solid #637461;padding-top:4px;display:grid;gap:2px}
 .scan-split span{color:var(--slot-color)}
 .scan-split strong{font-size:.86rem}
@@ -65,6 +68,26 @@ main{max-width:1500px;margin:auto;padding:0 clamp(8px,2.6vw,36px) 20px}
 @media(pointer:coarse),(max-width:660px){.touch{display:grid}.stage{height:clamp(395px,calc(100dvh - 178px),700px)}.toolbar{flex-wrap:wrap}.controls-hint{display:none}.touch-hint{display:block;margin-left:0;flex-basis:100%}}
 dialog{width:min(405px,calc(100% - 28px));max-height:calc(100dvh - 40px);color:#26332c;background:#f5eddc;border:1px solid #9a9a82;border-radius:7px;padding:15px;box-shadow:0 8px 35px #0008}
 dialog::backdrop{background:#10191ca6}
+#scanner-dialog{width:min(530px,calc(100% - 24px));padding:0;color:#f3f7e5;background:#15261d;border-color:#87a783}
+.scanner-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-bottom:1px solid #647f68;background:#243b2d}
+.scanner-dialog-head h2{margin:0;font-size:1.18rem}
+.scanner-dialog-head button{border:1px solid #adbf9d;background:#2c4736;color:#fff6db;padding:6px 12px;font-weight:750}
+.scanner-dialog-head button:hover{background:#3a5846}
+.scanner-detail{padding:15px}
+.scanner-detail-head{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:8px}
+#scanner-big-item{margin:0;font:850 clamp(1.9rem,7vw,3.3rem)/1.03 ui-monospace,monospace;letter-spacing:-.045em;color:#f9f8e2}
+#scanner-big-aisle{background:#d0efaa;color:#17251a;border-radius:4px;padding:4px 8px;font:800 1.15rem ui-monospace,monospace;white-space:nowrap}
+#scanner-big-status{margin:9px 0 0;font-size:1.07rem;color:#d2e0c9}
+.scanner-total{margin:12px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#294635;border:1px solid #7b9b7d;border-radius:5px;font-size:1.14rem;font-weight:750}
+.scanner-total strong{font:800 2rem/1.1 ui-monospace,monospace;color:#e0f5bd}
+#scanner-order-table{width:100%;border-collapse:collapse;font-size:clamp(1rem,4vw,1.24rem)}
+#scanner-order-table th,#scanner-order-table td{text-align:left;padding:8px 5px;border-bottom:1px solid #5a7160}
+#scanner-order-table thead th{color:#cbdcc6;font-size:.92rem}
+#scanner-order-table tbody th{color:var(--slot-color);font-weight:800}
+#scanner-order-table td{font-family:ui-monospace,monospace}
+#scanner-order-table th:last-child,#scanner-order-table td:last-child{text-align:right}
+#scanner-order-table td:last-child{font-size:1.4rem;font-weight:800}
+
 .ticket-head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:7px;border-bottom:2px solid #7d8271}
 .ticket-head h2{font-size:1.2rem;margin:0}
 .ticket-head button,.paper-button{border:1px solid #989d88;border-radius:4px;padding:4px 7px;background:#e7e0ca;color:#28342a}
@@ -98,11 +121,12 @@ dialog::backdrop{background:#10191ca6}
   <section id="stage" class="stage" aria-label="First-person warehouse">
     <div class="hud">
       <div class="hud-top"><span class="badge" id="place">DISPATCH</span><span class="badge"><span id="shipped">0</span> shipped · <span id="cart-count">0</span> in cart</span></div>
-      <section class="scanner" aria-label="Scanner readout" aria-live="polite">
-        <div class="scan-head"><strong id="scanner-item">Scan pick tickets</strong><span id="scanner-aisle" hidden></span></div>
-        <p id="scanner-summary">0 / 3 tickets loaded</p>
-        <div id="scanner-splits" hidden></div>
-      </section>
+      <button type="button" id="scanner-open" class="scanner" aria-label="Enlarge scanner" aria-haspopup="dialog" aria-keyshortcuts="G" aria-describedby="scanner-item scanner-aisle scanner-summary scanner-splits" aria-live="polite">
+        <span class="scan-head"><strong id="scanner-item">Scan pick tickets</strong><span id="scanner-aisle" hidden></span></span>
+        <span id="scanner-summary">0 / 3 tickets loaded</span>
+        <span id="scanner-splits" hidden></span>
+        <span class="scanner-zoom" aria-hidden="true">Enlarge <kbd>G</kbd></span>
+      </button>
       <span class="crosshair" aria-hidden="true"></span>
       <span class="badge prompt" id="prompt" hidden></span>
       <div class="touch" aria-label="Movement controls">
@@ -123,11 +147,11 @@ dialog::backdrop{background:#10191ca6}
   </section>
   <div class="toolbar">
     <button type="button" id="ticket-open">Pick tickets <kbd>T</kbd></button>
-    <button type="button" id="interact" disabled>Scan shelf <kbd>E</kbd></button>
+    <button type="button" id="interact" disabled>Lift one <kbd>E</kbd></button>
     <button type="button" id="next-stop" hidden>Next stop <kbd>N</kbd></button>
     <button type="button" id="return-bundle" hidden>Return bundle <kbd>R</kbd></button>
-    <span class="controls-hint">WASD to walk · Drag to look · E to scan · 1–3 to choose a cart shelf</span>
-    <span class="controls-hint touch-hint">Hold the arrows to move · Drag to look · Tap a cart shelf to choose it</span>
+    <span class="controls-hint">WASD to walk · Drag to look · 1–3 to scan to a cart shelf</span>
+    <span class="controls-hint touch-hint">Hold the arrows to move · Drag to look · Tap a cart shelf to scan and place</span>
   </div>
   <p class="status" id="status" role="status">Scan the three tickets on your cart to load your route.</p>
 </main>
@@ -135,6 +159,15 @@ dialog::backdrop{background:#10191ca6}
   <div class="ticket-head"><h2 id="ticket-title">Pick tickets</h2><button type="button" id="ticket-close">Back to cart</button></div>
   <div class="ticket-lines" id="ticket-lines"></div>
   <div class="ticket-foot"><span>Tap each barcode to scan its order</span><span id="ticket-progress"></span></div>
+</dialog>
+<dialog id="scanner-dialog" aria-labelledby="scanner-title">
+  <header class="scanner-dialog-head"><h2 id="scanner-title">Order scanner</h2><button type="button" id="scanner-close">Close</button></header>
+  <div class="scanner-detail">
+    <div class="scanner-detail-head"><p id="scanner-big-item"></p><span id="scanner-big-aisle" hidden></span></div>
+    <p id="scanner-big-status"></p>
+    <p class="scanner-total" id="scanner-total" hidden><span>Total bundles to pick</span><strong id="scanner-big-total"></strong></p>
+    <table id="scanner-order-table" hidden><thead><tr><th scope="col">Cart shelf</th><th scope="col">Order</th><th scope="col">Bundles</th></tr></thead><tbody id="scanner-order-rows"></tbody></table>
+  </div>
 </dialog>
 <dialog id="cart-inventory" aria-labelledby="cart-title">
   <div class="ticket-head"><h2 id="cart-title">Cart shelf</h2><button type="button" id="cart-close">Back</button></div>
@@ -181,7 +214,7 @@ THE SOFTWARE.
 'use strict';
 
 const get=id=>document.getElementById(id);
-const stage=get('stage'),ticket=get('ticket'),audit=get('audit'),cartDialog=get('cart-inventory');
+const stage=get('stage'),ticket=get('ticket'),audit=get('audit'),cartDialog=get('cart-inventory'),scannerDialog=get('scanner-dialog');
 const aisles=[{row:'A',z:4},{row:'B',z:10.5},{row:'C',z:17}];
 const inventory=['MS1482','BP7305','TW4619','SK2086','GV3957','AM8214','ZN6340','RB2708','KL4153','HT9642','PC0567','DL7921','NF5832','WJ0674','CS3126','QM8450','VX5279','EP1863'];
 const rackStart=3.05,rackEnd=21.95,rackOffset=2.6,rackDepth=.81;
@@ -207,6 +240,7 @@ function sceneError(){
   note.textContent='This view needs WebGL. Enable hardware acceleration in your browser and reload.';
   stage.prepend(note);
   get('ticket-open').disabled=true;
+  get('scanner-open').disabled=true;
 }
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
@@ -455,9 +489,16 @@ for(const side of [-1,1]){
 }
 
 const clipboard=new THREE.Group();
-clipboard.position.set(-.596,.17,-.05);clipboard.rotation.set(-.94,.08,-.10,'YXZ');
+clipboard.position.set(-.592,.35,-.19);clipboard.rotation.set(-.74,.06,-.06,'YXZ');
 rig.add(clipboard);
 solid(clipboard,surface('#8e633e'),.38,.414,.019,0,0,0);
+solid(clipboard,cartEdge,.092,.105,.035,0,-.085,-.028);
+const mountBase=new THREE.Vector3(-.628,.115,-.30);
+const mountTip=new THREE.Vector3(0,-.085,-.043).applyQuaternion(clipboard.quaternion).add(clipboard.position);
+const mountAxis=mountTip.clone().sub(mountBase);
+const mountCenter=mountBase.clone().addScaledVector(mountAxis,.5);
+const mount=solid(rig,cartEdge,.039,mountAxis.length(),.045,mountCenter.x,mountCenter.y,mountCenter.z);
+mount.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),mountAxis.normalize());
 const ticketPaper=art(344,384,(ctx,w,h)=>{
   ctx.fillStyle='#f6edd8';ctx.fillRect(0,0,w,h);
   ctx.fillStyle='#23382e';ctx.font='bold 33px monospace';ctx.fillText('PICK TICKETS',18,48);
@@ -485,22 +526,21 @@ solid(gun,black,.250,.211,.014,0,.074,.074);
 const scanScreen=art(432,348,(ctx,w,h)=>{
   ctx.fillStyle='#17291d';ctx.fillRect(0,0,w,h);
   ctx.fillStyle='#cffaac';ctx.font='bold 24px monospace';ctx.fillText('ORDER SCANNER',17,36);
-  const shelf=activeStop();
-  if(!shelf){
+  const readout=scannerReadout();
+  if(!readout.shelf){
     ctx.font='bold 44px monospace';ctx.fillText(ordersReady()?'DISPATCH':'SCAN TICKETS',17,123);
     ctx.font='bold 30px monospace';ctx.fillText(ordersReady()?'CHECK ALL 3':'LOADED '+scannedCount()+' / 3',18,186);
     return;
   }
-  const splits=allocation(shelf.id);
-  ctx.font='bold 67px monospace';ctx.fillText(shelf.id,15,113);
-  ctx.font='bold 35px monospace';ctx.fillText('AISLE '+shelf.row,17,167);
-  ctx.fillText('TOTAL '+splits.reduce((sum,qty)=>sum+qty,0),205,167);
-  splits.forEach((qty,index)=>{
+  ctx.font='bold 67px monospace';ctx.fillText(readout.item,15,113);
+  ctx.font='bold 35px monospace';ctx.fillText('AISLE '+readout.shelf.row,17,167);
+  ctx.fillText('TOTAL '+readout.total,205,167);
+  readout.orders.forEach(({name,number,count,color},index)=>{
     const y=214+index*51;
-    ctx.fillStyle=slotColors[index];ctx.font='bold 29px monospace';
-    ctx.fillText(slotNames[index].toUpperCase(),17,y);
-    ctx.fillText('#'+state.orders[index].number,166,y);
-    ctx.fillText(String(qty),368,y);
+    ctx.fillStyle=color;ctx.font='bold 29px monospace';
+    ctx.fillText(name.toUpperCase(),17,y);
+    ctx.fillText('#'+number,166,y);
+    ctx.fillText(String(count),368,y);
   });
 });
 panel(gun,scanScreen.texture,.231,.186,0,.074,.083);
@@ -544,8 +584,11 @@ function shelfAhead(){
   }
   return nearest;
 }
+function anyDialogOpen(){
+  return ticket.open||audit.open||cartDialog.open||scannerDialog.open;
+}
 function openTicket(){
-  if(ticket.open||audit.open||cartDialog.open)return;
+  if(anyDialogOpen())return;
   clearInput();ticket.showModal();
   (get('ticket-lines').querySelector('button:enabled')??get('ticket-close')).focus();
 }
@@ -553,17 +596,27 @@ function closeTicket(){if(ticket.open)ticket.close();}
 get('ticket-open').addEventListener('click',openTicket);
 get('ticket-close').addEventListener('click',closeTicket);
 ticket.addEventListener('close',()=>{clearInput();view.focus({preventScroll:true});});
+function openScanner(){
+  if(anyDialogOpen())return;
+  clearInput();
+  renderScanner();
+  scannerDialog.showModal();
+  get('scanner-close').focus();
+}
+get('scanner-open').addEventListener('click',openScanner);
+get('scanner-close').addEventListener('click',()=>scannerDialog.close());
+scannerDialog.addEventListener('close',clearInput);
 
 window.addEventListener('keydown',event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey||ticket.open||audit.open||cartDialog.open)return;
+  if(event.altKey||event.ctrlKey||event.metaKey||anyDialogOpen())return;
   const key=event.code;
   if(movement[key]||key==='ArrowLeft'||key==='ArrowRight'){
     event.preventDefault();keys.add(key);
   }else if(!event.repeat){
-    const action={KeyE:interact,KeyT:openTicket,KeyN:nextStop,KeyR:returnBundle}[key];
+    const action={KeyE:interact,KeyT:openTicket,KeyG:openScanner,KeyN:nextStop,KeyR:returnBundle}[key];
     if(action){event.preventDefault();action();}
     const slot=key.match(/^(?:Digit|Numpad)([1-3])$/);
-    if(slot){event.preventDefault();useCartShelf(Number(slot[1])-1);}
+    if(slot){event.preventDefault();useCartShelf(Number(slot[1])-1,event.shiftKey);}
   }
 });
 window.addEventListener('keyup',event=>keys.delete(event.code));
@@ -584,8 +637,17 @@ view.addEventListener('pointerdown',event=>{
   view.setPointerCapture(event.pointerId);
   view.focus({preventScroll:true});look={id:event.pointerId,x:event.clientX,y:event.clientY,travel:0};
 });
+function setRigRay(event){
+  const bounds=view.getBoundingClientRect();
+  pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
+  ray.setFromCamera(pointer,rigCamera);
+}
 view.addEventListener('pointermove',event=>{
-  if(look?.id!==event.pointerId)return;
+  if(look?.id!==event.pointerId){
+    setRigRay(event);
+    view.style.cursor=ray.intersectObject(gun,true).length?'zoom-in':'';
+    return;
+  }
   const dx=event.clientX-look.x,dy=event.clientY-look.y;
   look.travel+=Math.hypot(dx,dy);look.x=event.clientX;look.y=event.clientY;
   turn(-dx*.0051);
@@ -594,11 +656,10 @@ view.addEventListener('pointermove',event=>{
 view.addEventListener('pointerup',event=>{
   if(look?.id!==event.pointerId)return;
   if(look.travel<7){
-    const bounds=view.getBoundingClientRect();
-    pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
-    ray.setFromCamera(pointer,rigCamera);
+    setRigRay(event);
     const cartHit=ray.intersectObjects(cartTargets)[0];
     if(ray.intersectObject(clickTicket).length)openTicket();
+    else if(ray.intersectObject(gun,true).length)openScanner();
     else if(cartHit)useCartShelf(cartHit.object.userData.slot);
     else if(atDispatch()&&ordersReady()&&Math.abs(pointer.x)<.22&&Math.abs(pointer.y)<.23)checkOrders();
     else{
@@ -766,19 +827,27 @@ function scanShelf(shelf){
   tell('Holding '+shelf.id+'. Choose a cart shelf.');
   refresh();
 }
-function useCartShelf(index){
-  if(!ordersReady())return;
+function placeBundle(index,id,scanning=false){
+  const order=state.orders[index];
+  const destination=slotNames[index].toLowerCase()+' shelf for order #'+order.number+'.';
+  order.stock.set(id,(order.stock.get(id)??0)+1);
+  state.carry=null;
+  beep(scanning?[1150,1550]:[790]);
+  tell(scanning?'Scanned '+id+' to the '+destination:id+' placed on the '+destination);
+  refresh();
+}
+function useCartShelf(index,inspectOnly=false){
+  if(!ordersReady()||anyDialogOpen())return;
   if(state.carry){
-    const order=state.orders[index],id=state.carry;
-    order.stock.set(id,(order.stock.get(id)??0)+1);
-    state.carry=null;
-    beep([790]);
-    tell(id+' placed on the '+slotNames[index].toLowerCase()+' shelf for order #'+order.number+'.');
-    refresh();
-  }else openCartShelf(index);
+    placeBundle(index,state.carry);
+    return;
+  }
+  const rack=inspectOnly?null:shelfAhead();
+  if(rack)placeBundle(index,rack.id,true);
+  else openCartShelf(index);
 }
 function openCartShelf(index){
-  if(cartDialog.open||ticket.open||audit.open)return;
+  if(anyDialogOpen())return;
   clearInput();
   const order=state.orders[index];
   get('cart-title').textContent=slotNames[index]+' shelf · Order #'+order.number;
@@ -890,10 +959,22 @@ shelfButtons.forEach((button,index)=>{
   button.addEventListener('click',()=>useCartShelf(index));
 });
 
+function updateShelfActions(near){
+  const ready=ordersReady(),holding=state.carry,canScan=ready&&near;
+  const action=holding?'Place '+holding+' on ':canScan?'Scan '+near.id+' to ':'Open ';
+  shelfButtons.forEach((button,index)=>{
+    const order=state.orders[index];
+    button.disabled=!ready;
+    button.dataset.placing=String(Boolean(holding||canScan));
+    button.setAttribute('aria-label',action+slotNames[index].toLowerCase()+' shelf, order '+order.number);
+    button.title=canScan&&!holding?'Shift+'+(index+1)+' to inspect shelf contents':'';
+  });
+}
+
 function refresh(){
   get('shipped').textContent=state.shipped;
   get('cart-count').textContent=state.orders.reduce((sum,order)=>sum+sumStock(order),0);
-  const ready=ordersReady(),shelf=activeStop(),holding=state.carry;
+  const shelf=activeStop(),holding=state.carry;
   get('held-stock').hidden=!holding;
   get('held-stock').textContent=holding?'Holding '+holding+' · Choose a shelf':'';
   heldStock.visible=Boolean(holding);
@@ -901,35 +982,58 @@ function refresh(){
   get('next-stop').disabled=Boolean(holding);
   for(const [index,order] of state.orders.entries()){
     const tally=sumStock(order),button=shelfButtons[index];
-    button.disabled=!ready;
-    button.dataset.placing=String(Boolean(holding));
     button.querySelector('.slot-order').textContent='#'+order.number;
     button.querySelector('.slot-count').textContent=tally+' in cart';
-    button.setAttribute('aria-label',(holding?'Place '+holding+' on ':'Open ')+slotNames[index].toLowerCase()+' shelf, order '+order.number);
     loadModels[index].forEach((bundle,cell)=>{bundle.visible=cell<tally;});
   }
-  const scannerSummary=get('scanner-summary'),splits=get('scanner-splits');
-  get('scanner-item').textContent=shelf?shelf.id:ready?'Return to Dispatch':'Scan pick tickets';
-  get('scanner-aisle').textContent=shelf?'Aisle '+shelf.row:'';
-  get('scanner-aisle').hidden=!shelf;
-  splits.hidden=!shelf;
-  if(shelf){
-    const quantities=allocation(shelf.id);
-    scannerSummary.textContent=quantities.reduce((sum,qty)=>sum+qty,0)+' total · Stop '+(state.stop+1)+' / '+state.route.length;
-    splits.replaceChildren(...state.orders.map((order,index)=>{
-      const slot=make('div','','scan-split');
-      slot.style.setProperty('--slot-color',slotColors[index]);
-      slot.append(make('span',slotNames[index]+' #'+order.number),make('strong',String(quantities[index])));
-      return slot;
-    }));
-  }else{
-    scannerSummary.textContent=ready?'Check all three orders':scannedCount()+' / 3 tickets loaded';
-    splits.replaceChildren();
-  }
+  updateShelfActions(shelfAhead());
+  renderScanner();
   ticketPaper.update();scanScreen.update();cartLabels.forEach(label=>label.update());
 }
+function scannerReadout(){
+  const shelf=activeStop();
+  const counts=shelf?allocation(shelf.id):[];
+  return {
+    shelf,
+    item:shelf?shelf.id:ordersReady()?'Return to Dispatch':'Scan pick tickets',
+    total:counts.reduce((sum,quantity)=>sum+quantity,0),
+    status:shelf?'Stop '+(state.stop+1)+' / '+state.route.length:
+      ordersReady()?'Check all three orders':scannedCount()+' / 3 tickets loaded',
+    orders:counts.map((count,index)=>({
+      name:slotNames[index],number:state.orders[index].number,count,color:slotColors[index]
+    }))
+  };
+}
+function renderScanner(){
+  const readout=scannerReadout(),active=Boolean(readout.shelf),aisle=active?'Aisle '+readout.shelf.row:'';
+  for(const id of ['scanner-item','scanner-big-item'])get(id).textContent=readout.item;
+  for(const id of ['scanner-aisle','scanner-big-aisle']){
+    get(id).textContent=aisle;
+    get(id).hidden=!active;
+  }
+  get('scanner-summary').textContent=active?readout.total+' total · '+readout.status:readout.status;
+  get('scanner-big-status').textContent=readout.status;
+  get('scanner-big-total').textContent=readout.total;
+  for(const id of ['scanner-splits','scanner-total','scanner-order-table'])get(id).hidden=!active;
+  const overview=[],details=[];
+  for(const {name,number,count,color} of readout.orders){
+    const slot=make('span','','scan-split');
+    slot.style.setProperty('--slot-color',color);
+    slot.append(make('span',name+' #'+number),make('strong',String(count)));
+    overview.push(slot);
+
+    const row=make('tr'),label=make('th',name);
+    label.scope='row';
+    row.style.setProperty('--slot-color',color);
+    row.append(label,make('td','#'+number),make('td',String(count)));
+    details.push(row);
+  }
+  get('scanner-splits').replaceChildren(...overview);
+  get('scanner-order-rows').replaceChildren(...details);
+}
+
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let lastFrame=null,bob=0,lastLocation='',lastAction='';
+let lastFrame=null,bob=0,lastLocation='',lastAction='',lastNear=null;
 function frame(now){
   const dt=Math.min((now-(lastFrame??now))/1000,.05);lastFrame=now;
   const moving=steer(dt),aisle=currentAisle(),near=shelfAhead(),atDock=atDispatch();
@@ -949,15 +1053,20 @@ function frame(now){
   const location=aisle?'AISLE '+aisle.row:atDock?'DISPATCH':'MAIN WALKWAY';
   if(location!==lastLocation){lastLocation=location;get('place').textContent=location;}
   const action=ordersReady()&&!state.carry?(atDock?'check':near?'scan':''):'';
+  const targetChanged=near!==lastNear;
+  if(targetChanged){
+    lastNear=near;
+    updateShelfActions(near);
+  }
   const returnButton=get('return-bundle');
   const hideReturn=!state.carry||near?.id!==state.carry;
   if(returnButton.hidden!==hideReturn)returnButton.hidden=hideReturn;
-  if(action!==lastAction){
+  if(action!==lastAction||(targetChanged&&action==='scan')){
     lastAction=action;
     const button=get('interact'),prompt=get('prompt');
     button.disabled=!action;prompt.hidden=!action;
     if(action==='check'){button.firstChild.textContent='Check orders ';prompt.textContent='E · Check orders';}
-    else{button.firstChild.textContent='Scan shelf ';prompt.textContent='E · Scan shelf';}
+    else if(action==='scan'){button.firstChild.textContent='Lift one ';prompt.textContent=near.id+' · Choose a cart shelf to scan';}
   }
   renderer.clear();
   renderer.render(warehouse,camera);

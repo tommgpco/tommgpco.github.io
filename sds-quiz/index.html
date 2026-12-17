@@ -142,7 +142,7 @@ dialog::backdrop{background:#101d1acf}
       <section class="floor" aria-labelledby="floor-title">
         <header class="floor-head"><h2 id="floor-title">Print shop</h2><span id="floor-location">Main walkway</span></header>
         <div class="stage" id="stage">
-          <canvas id="shop" tabindex="0" aria-label="3D print shop. Drag to look, use WASD to walk, and press E to interact."></canvas>
+          <canvas id="shop" tabindex="0" aria-label="3D print shop. Use WASD to move, arrow keys or drag to look, and E to interact."></canvas>
           <p id="webgl-error" class="webgl-error" hidden>The 3D shop requires WebGL. The SDS binder is still available.</p>
           <div class="reticle" aria-hidden="true">+</div><div id="aim-hint" class="aim-hint" hidden></div>
           <div class="touch-pad" aria-label="Movement controls">
@@ -991,7 +991,8 @@ function createWorkshop(){
   const position={x:0,z:8.35,yaw:0,pitch:-.13};
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
   const keys=new Set();
-  const movement={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],KeyD:[1,0]};
+  const movement={KeyW:[0,1],KeyS:[0,-1],KeyA:[-1,0],KeyD:[1,0]};
+  const viewKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown']);
   let path=[],lastTime=0,look=null,lastTarget='';
   function canWalk(x,z){
     if(x<-10.32||x>10.32||z<-2.20||z>10.77)return false;
@@ -1078,11 +1079,13 @@ function createWorkshop(){
   function advance(dt){
     if(!state.round||inspect.open||binder.open)return;
     const turn=(keys.has('ArrowLeft')?1:0)-(keys.has('ArrowRight')?1:0);
-    const lift=(keys.has('PageUp')?1:0)-(keys.has('PageDown')?1:0);
-    if(turn||lift){
+    const lookingUp=keys.has('ArrowUp')||keys.has('PageUp');
+    const lookingDown=keys.has('ArrowDown')||keys.has('PageDown');
+    const tilt=Number(lookingUp)-Number(lookingDown);
+    if(turn||tilt){
       clearPath();
       position.yaw+=turn*dt*1.75;
-      position.pitch=clamp(position.pitch+lift*dt*1.1,-1.09,.71);
+      position.pitch=clamp(position.pitch+tilt*dt*1.1,-1.09,.71);
     }
     let side=0,forward=0;
     for(const key of keys)if(movement[key]){
@@ -1177,7 +1180,7 @@ function createWorkshop(){
   window.addEventListener('keydown',event=>{
     if(event.altKey||event.ctrlKey||event.metaKey||!state.round||inspect.open||binder.open)return;
     const key=event.code;
-    if(movement[key]||['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(key)){
+    if(movement[key]||viewKeys.has(key)){
       event.preventDefault();keys.add(key);
     }else if(key==='KeyE'&&!event.repeat){
       event.preventDefault();useTarget(hit(0,0));
@@ -1517,8 +1520,8 @@ function render(){
   const kind=item.kind==='spill'?'Spill response':'Label check';
   get('floor-hint').textContent=outcome?'Review the outcome before continuing.':
     state.target?'Walking the marked route.':
-      matchMedia('(pointer:coarse)').matches?'Hold the arrows to walk · Drag to look · Tap to interact':
-        'WASD to walk · Drag to look · Click or press E to interact';
+      matchMedia('(pointer:coarse)').matches?'Hold ↑ or ↓ to walk · Drag to look · Tap to interact':
+        'WASD to move · Arrow keys or drag to look · Click or press E to interact';
   if(outcome){
     titleFor(panel,kind,outcome.correct?'Correct call':'Review the outcome');
     const note=make('div','','result'+(outcome.correct?'':' missed'));
