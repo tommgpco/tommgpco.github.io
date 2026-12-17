@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Push your cart through a first-person print warehouse and pick stock using a scan gun.">
+<meta name="description" content="Scan three pick tickets, sort bundles onto separate cart shelves, and deliver the orders to Dispatch.">
 <title>Pick Ticket | Press Floor</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;--ink:#f7f2df;--muted:#abbab6;--mint:#d0f1ae;--line:#465752;--dark:#141c21}
@@ -25,6 +25,25 @@ main{max-width:1500px;margin:auto;padding:0 clamp(8px,2.6vw,36px) 20px}
 .hud-top{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:11px}
 .badge{padding:5px 8px;color:#f1f0dc;background:#1a2827e8;border:1px solid #7b8e75;border-radius:4px;font:700 .72rem/1.3 ui-monospace,monospace}
 .hud-top #place{color:var(--mint)}
+.scanner{position:absolute;right:11px;top:45px;width:min(218px,68%);padding:8px 10px;border:1px solid #789077;border-radius:6px;background:#182821ed;color:#dfecd1;box-shadow:0 4px 16px #17201b75;font:700 .73rem/1.35 ui-monospace,monospace}
+.scan-head,.scan-split{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.scan-head strong{font-size:1.02rem}
+#scanner-aisle{color:#17281d;background:#cfe8ac;border-radius:3px;padding:1px 4px;white-space:nowrap}
+#scanner-summary{margin:3px 0 0;color:#bdcbb9}
+#scanner-splits{margin-top:5px;border-top:1px solid #637461;padding-top:4px;display:grid;gap:2px}
+.scan-split span{color:var(--slot-color)}
+.scan-split strong{font-size:.86rem}
+.cart-hud{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(476px,calc(100% - 16px));text-align:center}
+#held-stock{display:inline-block;margin-bottom:5px;color:#f9e3b1}
+.cart-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cart-shelves button{pointer-events:auto;min-width:0;display:grid;gap:2px;text-align:left;border:1px solid #839484;border-top:3px solid var(--slot-color,#e5ddc1);border-radius:5px;background:#1d2b27ed;color:#f4f0dc;padding:4px 6px;line-height:1.17;font-weight:750;font-size:.78rem}
+.cart-shelves button:enabled:hover,.cart-shelves button[data-placing=true]{background:#314439}
+.cart-shelves button:disabled{cursor:default}
+.cart-shelves kbd{font:inherit;color:var(--slot-color);margin-right:4px}
+.slot-order,.slot-count{font:700 .66rem ui-monospace,monospace;color:#bdcdb9}
+.slot-count{display:inline;margin-left:.4em;font-weight:500}
+@media(max-width:430px){.scanner{width:min(175px,63%);font-size:.66rem;padding:6px 7px}.scan-head strong{font-size:.88rem}.cart-shelves button{font-size:.71rem}.slot-count{margin-left:2px;font-size:.62rem}}
+
 .crosshair{position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px #121b16)}
 .crosshair::before,.crosshair::after{content:"";position:absolute;background:#f6f0d8d4}
 .crosshair::before{width:13px;height:1px;top:6px}
@@ -44,26 +63,31 @@ main{max-width:1500px;margin:auto;padding:0 clamp(8px,2.6vw,36px) 20px}
 .touch .turn-right{grid-column:3}
 .touch .backward{grid-column:2}
 @media(pointer:coarse),(max-width:660px){.touch{display:grid}.stage{height:clamp(395px,calc(100dvh - 178px),700px)}.toolbar{flex-wrap:wrap}.controls-hint{display:none}.touch-hint{display:block;margin-left:0;flex-basis:100%}}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-dialog{width:min(355px,calc(100% - 28px));max-height:calc(100dvh - 40px);color:#26332c;background:#f5eddc;border:1px solid #9a9a82;border-radius:7px;padding:15px;box-shadow:0 8px 35px #0008}
+dialog{width:min(405px,calc(100% - 28px));max-height:calc(100dvh - 40px);color:#26332c;background:#f5eddc;border:1px solid #9a9a82;border-radius:7px;padding:15px;box-shadow:0 8px 35px #0008}
 dialog::backdrop{background:#10191ca6}
 .ticket-head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:7px;border-bottom:2px solid #7d8271}
 .ticket-head h2{font-size:1.2rem;margin:0}
-.ticket-head button{border:1px solid #989d88;border-radius:4px;padding:4px 7px;background:#e7e0ca;color:#28342a}
-#order-id,#ticket-progress{font:700 .78rem ui-monospace,monospace}
+.ticket-head button,.paper-button{border:1px solid #989d88;border-radius:4px;padding:4px 7px;background:#e7e0ca;color:#28342a}
+#ticket-progress{font:700 .74rem ui-monospace,monospace;white-space:nowrap}
 .ticket-lines{display:grid;gap:5px;margin:9px 0}
-.barcode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;color:#26332c;text-align:left;padding:4px 7px;background:#fffcf3;border:1px solid #b7b6a4;border-radius:3px}
+.barcode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;color:#26332c;text-align:left;padding:4px 7px;background:#fffcf3;border:1px solid #b7b6a4;border-left:4px solid var(--slot-color,#b7b6a4);border-radius:3px}
 .barcode:hover,.barcode[aria-pressed=true]{background:#e5edcf;border-color:#597044}
 .barcode:disabled{opacity:.66;cursor:default}
-.barcode canvas{display:block;width:min(100%,153px);height:19px;image-rendering:pixelated}
+.barcode canvas{display:block;width:min(100%,144px);height:17px;margin-top:2px;image-rendering:pixelated}
 .barcode-id,.barcode-qty{font:700 .75rem ui-monospace,monospace}
-#audit{width:min(490px,calc(100% - 28px))}
+#audit{width:min(565px,calc(100% - 28px))}
 #audit h2{margin:0 0 7px;color:#853523}
-#audit-summary{margin:0}
-#audit table{width:100%;border-collapse:collapse;margin:11px 0;font-size:.83rem}
-#audit th,#audit td{text-align:left;padding:6px 4px;border-bottom:1px solid #a7a68d}
+#audit.verified h2{color:#325743}
+#audit-summary{margin:0;font-size:.9rem}
+.audit-order{margin-top:9px;padding:7px 8px;background:#fffaed;border:1px solid #bcb9a3;border-left:4px solid var(--slot-color);border-radius:4px}
+.audit-order h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;margin:0;font-size:.91rem}
+.verdict{font-size:.74rem;color:#325743}.verdict.mismatch{color:#852e22}
+#audit table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.8rem}
+#audit th,#audit td{text-align:left;padding:4px 3px;border-bottom:1px solid #c4bca3}
 #audit td:last-child{color:#852e22;font-weight:750}
-#audit-close{border:1px solid #777f66;border-radius:4px;padding:7px 10px;background:#dbe5c7;color:#26332c;font-weight:750}
+#audit-close{margin-top:11px;border:1px solid #777f66;border-radius:4px;padding:7px 10px;background:#dbe5c7;color:#26332c;font-weight:750}
+#cart-stock{padding-top:5px}
+.stock-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #bcb9a3;font:700 .88rem ui-monospace,monospace}
 .ticket-foot{display:flex;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px dashed #949684;font-size:.73rem}
 .error{padding:20px;background:#2c2524;color:#fff}
 </style>
@@ -74,6 +98,11 @@ dialog::backdrop{background:#10191ca6}
   <section id="stage" class="stage" aria-label="First-person warehouse">
     <div class="hud">
       <div class="hud-top"><span class="badge" id="place">DISPATCH</span><span class="badge"><span id="shipped">0</span> shipped · <span id="cart-count">0</span> in cart</span></div>
+      <section class="scanner" aria-label="Scanner readout" aria-live="polite">
+        <div class="scan-head"><strong id="scanner-item">Scan pick tickets</strong><span id="scanner-aisle" hidden></span></div>
+        <p id="scanner-summary">0 / 3 tickets loaded</p>
+        <div id="scanner-splits" hidden></div>
+      </section>
       <span class="crosshair" aria-hidden="true"></span>
       <span class="badge prompt" id="prompt" hidden></span>
       <div class="touch" aria-label="Movement controls">
@@ -82,28 +111,39 @@ dialog::backdrop{background:#10191ca6}
         <button class="turn-right" data-key="ArrowRight" aria-label="Turn right">↷</button>
         <button class="backward" data-key="KeyS" aria-label="Walk backward">↓</button>
       </div>
+      <div class="cart-hud">
+        <span class="badge" id="held-stock" hidden></span>
+        <div class="cart-shelves" aria-label="Cart shelves">
+          <button type="button" data-cart-shelf="0" disabled><span><kbd>1</kbd>Top shelf</span><span><span class="slot-order"></span><span class="slot-count"></span></span></button>
+          <button type="button" data-cart-shelf="1" disabled><span><kbd>2</kbd>Middle shelf</span><span><span class="slot-order"></span><span class="slot-count"></span></span></button>
+          <button type="button" data-cart-shelf="2" disabled><span><kbd>3</kbd>Bottom shelf</span><span><span class="slot-order"></span><span class="slot-count"></span></span></button>
+        </div>
+      </div>
     </div>
   </section>
   <div class="toolbar">
-    <button type="button" id="ticket-open">Read pick ticket <kbd>T</kbd></button>
+    <button type="button" id="ticket-open">Pick tickets <kbd>T</kbd></button>
     <button type="button" id="interact" disabled>Scan shelf <kbd>E</kbd></button>
     <button type="button" id="next-stop" hidden>Next stop <kbd>N</kbd></button>
     <button type="button" id="return-bundle" hidden>Return bundle <kbd>R</kbd></button>
-    <span class="controls-hint">WASD to walk · Drag or use ← → to look · E to scan or check the order</span>
-    <span class="controls-hint touch-hint">Hold the arrows to move · Drag the view to look around</span>
+    <span class="controls-hint">WASD to walk · Drag to look · E to scan · 1–3 to choose a cart shelf</span>
+    <span class="controls-hint touch-hint">Hold the arrows to move · Drag to look · Tap a cart shelf to choose it</span>
   </div>
-  <p class="status" id="status" role="status">Scan the order barcode on the ticket clipped to your cart.</p>
-  <p class="sr-only" id="scan-readout" aria-live="polite"></p>
+  <p class="status" id="status" role="status">Scan the three tickets on your cart to load your route.</p>
 </main>
 <dialog id="ticket" aria-labelledby="ticket-title">
-  <div class="ticket-head"><div><h2 id="ticket-title">Pick ticket</h2><span id="order-id"></span></div><button type="button" id="ticket-close">Back to cart</button></div>
+  <div class="ticket-head"><h2 id="ticket-title">Pick tickets</h2><button type="button" id="ticket-close">Back to cart</button></div>
   <div class="ticket-lines" id="ticket-lines"></div>
-  <div class="ticket-foot"><span>8.5 × 11 in. shell stock · Tap the barcode to scan</span><span id="ticket-progress"></span></div>
+  <div class="ticket-foot"><span>Tap each barcode to scan its order</span><span id="ticket-progress"></span></div>
+</dialog>
+<dialog id="cart-inventory" aria-labelledby="cart-title">
+  <div class="ticket-head"><h2 id="cart-title">Cart shelf</h2><button type="button" id="cart-close">Back</button></div>
+  <div id="cart-stock"></div>
 </dialog>
 <dialog id="audit" aria-labelledby="audit-title" aria-describedby="audit-summary">
-  <h2 id="audit-title">Dispatch found a mismatch</h2>
+  <h2 id="audit-title">Dispatch check</h2>
   <p id="audit-summary"></p>
-  <table><thead><tr><th scope="col">Item</th><th scope="col">Expected</th><th scope="col">In cart</th><th scope="col">Difference</th></tr></thead><tbody id="audit-rows"></tbody></table>
+  <div id="audit-orders"></div>
   <button type="button" id="audit-close">Correct picks</button>
 </dialog>
 <!-- Three.js MIT license
@@ -141,22 +181,24 @@ THE SOFTWARE.
 'use strict';
 
 const get=id=>document.getElementById(id);
-const stage=get('stage'),ticket=get('ticket'),audit=get('audit');
+const stage=get('stage'),ticket=get('ticket'),audit=get('audit'),cartDialog=get('cart-inventory');
 const aisles=[{row:'A',z:4},{row:'B',z:10.5},{row:'C',z:17}];
 const inventory=['MS1482','BP7305','TW4619','SK2086','GV3957','AM8214','ZN6340','RB2708','KL4153','HT9642','PC0567','DL7921','NF5832','WJ0674','CS3126','QM8450','VX5279','EP1863'];
 const rackStart=3.05,rackEnd=21.95,rackOffset=2.6,rackDepth=.81;
 const rackRows=[1.4,6.6,7.9,13.1,14.4,19.6];
 const dock={x:-3.1,z:.25};
-const state={x:-1.18,z:-.35,yaw:-Math.PI+.36,pitch:-.045,order:0,lines:[],route:[],stop:0,scanned:false,cart:new Map(),shipped:0,sound:true};
+const slotNames=['Top','Middle','Bottom'];
+const slotColors=['#f2cc7a','#9ed7da','#bde3a7'];
+const state={x:-1.18,z:-.35,yaw:-Math.PI+.36,pitch:-.045,lastOrder:0,orders:[],route:[],stop:0,carry:null,verified:false,shipped:0,sound:true};
 const shelves=aisles.flatMap(({row,z},a)=>[-1,1].flatMap((side,s)=>[6.25,12.5,18.75].map((x,b)=>({
   id:inventory[a*6+s*3+b],row,aisleZ:z,x,z:z+side*rackOffset,face:-side
 }))));
 const clamp=(value,min,max)=>Math.max(min,Math.min(value,max));
 const activeStop=()=>state.route[state.stop];
-const orderNumber=()=>String(state.order).padStart(4,'0');
-const quantityFor=shelf=>state.lines.find(line=>line.shelf===shelf)?.qty??0;
-const inCart=shelf=>state.cart.get(shelf.id)??0;
-const totalPicked=()=>[...state.cart.values()].reduce((sum,qty)=>sum+qty,0);
+const scannedCount=()=>state.orders.filter(order=>order.scanned).length;
+const ordersReady=()=>scannedCount()===slotNames.length;
+const allocation=id=>state.orders.map(order=>order.expected.get(id)??0);
+const sumStock=order=>[...order.stock.values()].reduce((sum,qty)=>sum+qty,0);
 const shelfOrder=(a,b)=>a.row.localeCompare(b.row)||a.x-b.x||a.z-b.z;
 const atDispatch=()=>Math.hypot(state.x-dock.x,state.z-dock.z)<2.15;
 const currentAisle=()=>aisles.find(aisle=>state.x>rackStart+.15&&Math.abs(state.z-aisle.z)<2.21);
@@ -364,81 +406,111 @@ block(black,.49,.26,.42,-4.9,1.18,.25);
 block(lamp,.34,.08,.018,-4.9,1.21,.47);
 bakedBlocks();
 
-const cartEdge=surface('#637d79',{metalness:.24,roughness:.45});
-const deck=surface('#385050'),wrap=surface('#ba9a5f'),gunCase=surface('#1d292a',{roughness:.54});
-const cartWidth=1.24,cartDepth=1.13;
-solid(rig,deck,cartWidth,.055,cartDepth,0,-.08,-.04);
-solid(rig,cartEdge,1.34,.09,.065,0,.023,-.59);
-solid(rig,cartEdge,1.36,.07,.06,0,.025,.53);
+const cartEdge=surface('#65817d',{metalness:.24,roughness:.45});
+const deck=surface('#3d595b'),gunCase=surface('#1d292a',{roughness:.54});
+const loadColors=slotColors.map(color=>surface(color));
+const bins=[
+  {y:.08,front:-.18,back:-.76},
+  {y:-.12,front:.02,back:-.76},
+  {y:-.32,front:.22,back:-.76}
+];
+const cartLabels=[],cartTargets=[],loadModels=[];
+for(const [index,{y,front,back}] of bins.entries()){
+  const depth=front-back,center=(front+back)/2;
+  solid(rig,deck,1.22,.038,depth,0,y,center);
+  solid(rig,cartEdge,1.30,.068,.051,0,y+.011,front);
+  solid(rig,cartEdge,1.30,.064,.044,0,y+.015,back);
+  for(const side of [-1,1]){
+    solid(rig,cartEdge,.032,.066,depth,side*.629,y+.014,center);
+  }
+  const label=art(512,72,(ctx,w,h)=>{
+    ctx.fillStyle=slotColors[index];ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#192b27';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='800 42px monospace';
+    ctx.fillText(slotNames[index].toUpperCase()+'  #'+(state.orders[index]?.number??'----'),w/2,h/2);
+  });
+  cartLabels.push(label);
+  const plate=panel(rig,label.texture,.59,.056,0,y+.015,front+.028);
+  plate.userData.slot=index;cartTargets.push(plate);
+  const bundles=[];
+  for(let cell=0;cell<6;cell++){
+    const bundle=new THREE.Group();
+    bundle.position.set(-.35+(cell%3)*.35,y+.020,front-.126-Math.floor(cell/3)*.23);
+    solid(bundle,sheetEdge,.252,.067,.194,0,.034,0);
+    solid(bundle,paper,.258,.020,.201,0,.072,0);
+    solid(bundle,loadColors[index],.037,.087,.205,0,.043,0);
+    rig.add(bundle);bundles.push(bundle);
+  }
+  loadModels.push(bundles);
+}
 for(const side of [-1,1]){
-  solid(rig,cartEdge,.05,.10,1.17,side*.65,.00,-.04);
-  solid(rig,cartEdge,.045,.38,.055,side*.59,-.262,.39);
-  solid(rig,cartEdge,.045,.38,.055,side*.59,-.262,-.47);
-  for(const z of [-.49,.39]){
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.06,14),rubber);
-    wheel.rotation.z=Math.PI/2;wheel.position.set(side*.60,-.49,z);rig.add(wheel);
+  solid(rig,cartEdge,.047,.56,.049,side*.615,-.123,-.74);
+  const upright=solid(rig,cartEdge,.049,.49,.05,side*.627,-.105,.027);
+  upright.rotation.x=-.68;
+  solid(rig,rubber,.21,.055,.09,side*.50,.18,.27);
+  for(const z of [-.67,.14]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.074,.074,.048,14),rubber);
+    wheel.rotation.z=Math.PI/2;wheel.position.set(side*.56,-.454,z);rig.add(wheel);
   }
 }
-solid(rig,cartEdge,1.36,.055,.07,0,.08,.59);
-for(const side of [-1,1])solid(rig,rubber,.35,.073,.10,side*.44,.083,.59);
-solid(rig,cartEdge,1.21,.07,1.06,0,-.37,-.045);
-const load=new THREE.Group();
-rig.add(load);
-for(let i=0;i<5;i++){
-  const bundle=new THREE.Group();load.add(bundle);
-  const position=[[-.16,-.30],[.21,-.31],[-.17,.01],[.21,.01],[.01,-.10]][i];
-  bundle.position.set(position[0],i===4?.105:-.045,position[1]);
-  solid(bundle,sheetEdge,.31,.128,.25,0,.064,0);
-  solid(bundle,paper,.317,.027,.26,0,.13,0);
-  solid(bundle,wrap,.046,.14,.26,0,.067,0);
-}
-const clipboard=new THREE.Group();
-clipboard.position.set(-.42,.030,.10);clipboard.rotation.x=-1.02;
-rig.add(clipboard);
-solid(clipboard,surface('#8e633e'),.375,.463,.019,0,0,0);
 
-const ticketPaper=art(320,410,(ctx,w,h)=>{
+const clipboard=new THREE.Group();
+clipboard.position.set(-.596,.17,-.05);clipboard.rotation.set(-.94,.08,-.10,'YXZ');
+rig.add(clipboard);
+solid(clipboard,surface('#8e633e'),.38,.414,.019,0,0,0);
+const ticketPaper=art(344,384,(ctx,w,h)=>{
   ctx.fillStyle='#f6edd8';ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#23382e';ctx.font='bold 31px monospace';ctx.fillText('PICK TICKET',18,47);
-  ctx.font='bold 19px monospace';ctx.fillText('ORDER #'+orderNumber(),18,82);
-  ctx.fillRect(18,96,w-36,3);
-  paintBarcode(ctx,orderNumber(),16,126,2.80,59);
-  ctx.font='bold 20px monospace';
-  ctx.fillText(state.scanned?'ORDER LOADED':'SCAN ORDER',18,225);
+  ctx.fillStyle='#23382e';ctx.font='bold 33px monospace';ctx.fillText('PICK TICKETS',18,48);
+  state.orders.forEach((order,index)=>{
+    const y=78+index*96;
+    ctx.fillStyle=slotColors[index];ctx.fillRect(17,y,310,25);
+    ctx.fillStyle='#23382e';ctx.font='bold 19px monospace';
+    ctx.fillText(slotNames[index].toUpperCase()+' #'+order.number+(order.scanned?' OK':''),24,y+19);
+    paintBarcode(ctx,order.number,17,y+37,2.18,34);
+  });
 });
-const clickTicket=panel(clipboard,ticketPaper.texture,.35,.434,0,0,.010);
-solid(clipboard,metal,.155,.052,.028,0,.199,.021);
+const clickTicket=panel(clipboard,ticketPaper.texture,.353,.390,0,0,.011);
+solid(clipboard,metal,.108,.034,.024,0,.186,.018);
 
 const gun=new THREE.Group();
-gun.position.set(.405,.166,.03);gun.rotation.x=-.42;rig.add(gun);
-solid(gun,gunCase,.258,.285,.141,0,.012,0);
-solid(gun,rubber,.247,.065,.177,0,.148,-.026);
-solid(gun,rackEdge,.224,.12,.159,0,.074,-.114);
-const grip=solid(gun,gunCase,.123,.185,.111,0,-.184,-.015);
+gun.position.set(.64,.17,-.04);gun.rotation.x=-.41;gun.scale.setScalar(1.16);rig.add(gun);
+solid(gun,gunCase,.282,.364,.141,0,.028,0);
+solid(gun,rubber,.271,.062,.177,0,.207,-.026);
+solid(gun,rackEdge,.24,.121,.159,0,.093,-.114);
+const grip=solid(gun,gunCase,.123,.185,.111,0,-.182,-.015);
 grip.rotation.x=-.28;
 solid(gun,rubber,.107,.054,.140,0,-.255,.008);
-solid(gun,yellow,.072,.037,.042,0,-.113,.062);
-solid(gun,rubber,.173,.054,.136,0,-.054,.049);
-solid(gun,yellow,.081,.022,.018,0,-.059,.122);
-solid(gun,black,.227,.146,.014,0,.047,.074);
-const scanScreen=art(384,236,(ctx,w,h)=>{
+solid(gun,yellow,.072,.037,.042,0,-.129,.062);
+solid(gun,black,.250,.211,.014,0,.074,.074);
+const scanScreen=art(432,348,(ctx,w,h)=>{
   ctx.fillStyle='#17291d';ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#cffaac';ctx.font='bold 21px monospace';ctx.fillText('SHELL STOCK SCANNER',17,34);
+  ctx.fillStyle='#cffaac';ctx.font='bold 24px monospace';ctx.fillText('ORDER SCANNER',17,36);
   const shelf=activeStop();
   if(!shelf){
-    ctx.font='bold 35px monospace';ctx.fillText(state.scanned?'DISPATCH':'READY TO SCAN',17,121);
-    ctx.font='bold 22px monospace';ctx.fillText(state.scanned?'RETURN FOR ORDER CHECK':'SCAN ORDER BARCODE',18,177);
+    ctx.font='bold 44px monospace';ctx.fillText(ordersReady()?'DISPATCH':'SCAN TICKETS',17,123);
+    ctx.font='bold 30px monospace';ctx.fillText(ordersReady()?'CHECK ALL 3':'LOADED '+scannedCount()+' / 3',18,186);
     return;
   }
-  ctx.font='bold 60px monospace';ctx.fillText(shelf.id,15,108);
-  ctx.fillStyle='#cffaac';ctx.fillRect(16,130,146,50);
-  ctx.fillStyle='#17291d';ctx.font='bold 27px monospace';ctx.fillText('AISLE '+shelf.row,24,165);
-  ctx.fillStyle='#cffaac';ctx.font='bold 28px monospace';
-  ctx.fillText('NEED '+quantityFor(shelf),183,165);
-  ctx.font='bold 21px monospace';ctx.fillText('IN CART '+inCart(shelf),18,211);
-  ctx.fillText((state.stop+1)+'/'+state.route.length,308,211);
+  const splits=allocation(shelf.id);
+  ctx.font='bold 67px monospace';ctx.fillText(shelf.id,15,113);
+  ctx.font='bold 35px monospace';ctx.fillText('AISLE '+shelf.row,17,167);
+  ctx.fillText('TOTAL '+splits.reduce((sum,qty)=>sum+qty,0),205,167);
+  splits.forEach((qty,index)=>{
+    const y=214+index*51;
+    ctx.fillStyle=slotColors[index];ctx.font='bold 29px monospace';
+    ctx.fillText(slotNames[index].toUpperCase(),17,y);
+    ctx.fillText('#'+state.orders[index].number,166,y);
+    ctx.fillText(String(qty),368,y);
+  });
 });
-panel(gun,scanScreen.texture,.208,.128,0,.048,.082);
+panel(gun,scanScreen.texture,.231,.186,0,.074,.083);
+
+const heldStock=new THREE.Group();
+heldStock.position.set(.23,-.08,.36);heldStock.rotation.set(-.19,.10,.08);
+solid(heldStock,sheetEdge,.37,.092,.244,0,.049,0);
+solid(heldStock,paper,.38,.022,.25,0,.105,0);
+solid(heldStock,metal,.045,.116,.254,0,.063,0);
+rig.add(heldStock);
 
 const keys=new Set();
 function clearInput(){keys.clear();}
@@ -473,9 +545,9 @@ function shelfAhead(){
   return nearest;
 }
 function openTicket(){
-  if(ticket.open||audit.open)return;
+  if(ticket.open||audit.open||cartDialog.open)return;
   clearInput();ticket.showModal();
-  get(state.scanned?'ticket-close':'scan-order').focus();
+  (get('ticket-lines').querySelector('button:enabled')??get('ticket-close')).focus();
 }
 function closeTicket(){if(ticket.open)ticket.close();}
 get('ticket-open').addEventListener('click',openTicket);
@@ -483,13 +555,15 @@ get('ticket-close').addEventListener('click',closeTicket);
 ticket.addEventListener('close',()=>{clearInput();view.focus({preventScroll:true});});
 
 window.addEventListener('keydown',event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey||ticket.open||audit.open)return;
+  if(event.altKey||event.ctrlKey||event.metaKey||ticket.open||audit.open||cartDialog.open)return;
   const key=event.code;
   if(movement[key]||key==='ArrowLeft'||key==='ArrowRight'){
     event.preventDefault();keys.add(key);
   }else if(!event.repeat){
     const action={KeyE:interact,KeyT:openTicket,KeyN:nextStop,KeyR:returnBundle}[key];
     if(action){event.preventDefault();action();}
+    const slot=key.match(/^(?:Digit|Numpad)([1-3])$/);
+    if(slot){event.preventDefault();useCartShelf(Number(slot[1])-1);}
   }
 });
 window.addEventListener('keyup',event=>keys.delete(event.code));
@@ -523,8 +597,10 @@ view.addEventListener('pointerup',event=>{
     const bounds=view.getBoundingClientRect();
     pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
     ray.setFromCamera(pointer,rigCamera);
+    const cartHit=ray.intersectObjects(cartTargets)[0];
     if(ray.intersectObject(clickTicket).length)openTicket();
-    else if(atDispatch()&&state.scanned&&Math.abs(pointer.x)<.22&&Math.abs(pointer.y)<.23)checkOrder();
+    else if(cartHit)useCartShelf(cartHit.object.userData.slot);
+    else if(atDispatch()&&ordersReady()&&Math.abs(pointer.x)<.22&&Math.abs(pointer.y)<.23)checkOrders();
     else{
       const shelf=shelfAhead();
       ray.setFromCamera(pointer,camera);
@@ -587,27 +663,48 @@ function make(tag,text,css){
   if(css)el.className=css;
   return el;
 }
-function newTicket(){
-  const available=[...shelves],count=1+Math.floor(Math.random()*5);
-  state.order++;state.route=[];state.stop=0;state.scanned=false;state.cart.clear();
-  state.lines=Array.from({length:count},()=>{
-    const [shelf]=available.splice(Math.floor(Math.random()*available.length),1);
-    return {shelf,qty:1+Math.floor(Math.random()*5)};
+function newBatch(){
+  const shared=shelves[Math.floor(Math.random()*shelves.length)];
+  state.orders=slotNames.map((_,index)=>{
+    // Every batch includes a shared SKU on at least two tickets.
+    const expected=new Map();
+    const available=shelves.filter(shelf=>index===2||shelf!==shared);
+    const count=1+Math.floor(Math.random()*5);
+    if(index<2)expected.set(shared.id,1+Math.floor(Math.random()*5));
+    while(expected.size<count){
+      const [shelf]=available.splice(Math.floor(Math.random()*available.length),1);
+      expected.set(shelf.id,1+Math.floor(Math.random()*5));
+    }
+    const number=String(++state.lastOrder).padStart(4,'0');
+    return {number,expected,stock:new Map(),scanned:false};
   });
-  const number=orderNumber();
-  get('order-id').textContent='Order #'+number;
-  const button=make('button','','barcode');button.type='button';button.id='scan-order';
-  button.setAttribute('aria-label','Scan order '+number);
-  const code=make('span'),barcode=make('canvas');
-  barcode.width=(number.length+2)*16+19;barcode.height=19;
-  barcode.setAttribute('aria-hidden','true');
-  paintBarcode(barcode.getContext('2d'),number,0,0,1,19);
-  code.append(barcode,make('span',number,'barcode-id'));
-  button.append(code,make('span','Scan order','barcode-qty'));
-  button.addEventListener('click',scanOrder);
-  get('ticket-lines').replaceChildren(button);
+  state.route=[];state.stop=0;state.carry=null;state.verified=false;
+  renderTickets();
   refresh();
 }
+
+function renderTickets(){
+  const rows=state.orders.map((order,index)=>{
+    const button=make('button','','barcode');
+    button.type='button';button.dataset.order=index;
+    button.disabled=order.scanned;
+    button.setAttribute('aria-label',(order.scanned?'Scanned order ':'Scan order ')+order.number+', '+slotNames[index]+' shelf');
+    const code=make('span');
+    code.append(make('span',slotNames[index]+' shelf · Order #'+order.number,'barcode-id'));
+    const barcode=make('canvas');
+    barcode.width=(order.number.length+2)*16+19;barcode.height=19;
+    barcode.setAttribute('aria-hidden','true');
+    paintBarcode(barcode.getContext('2d'),order.number,0,0,1,19);
+    code.append(barcode);
+    button.style.setProperty('--slot-color',slotColors[index]);
+    button.append(code,make('span',order.scanned?'Scanned':'Scan','barcode-qty'));
+    button.addEventListener('click',()=>scanOrder(index));
+    return button;
+  });
+  get('ticket-lines').replaceChildren(...rows);
+  get('ticket-progress').textContent=scannedCount()+' / 3 scanned';
+}
+
 let audio;
 function beep(notes){
   if(!state.sound)return;
@@ -631,65 +728,144 @@ get('sound').addEventListener('click',()=>{
   get('sound').textContent=state.sound?'Sound on':'Sound off';
 });
 function tell(message){get('status').textContent=message;}
-function scanOrder(){
-  if(state.scanned)return;
-  state.scanned=true;
-  state.route=state.lines.map(line=>line.shelf).sort(shelfOrder);
-  state.stop=0;
-  tell('Order loaded. Follow the scanner to the first aisle.');
-  beep([1150,1550]);closeTicket();refresh();
+function scanOrder(index){
+  const order=state.orders[index];
+  if(order.scanned)return;
+  order.scanned=true;
+  beep([1150,1550]);
+  if(ordersReady()){
+    state.route=shelves.filter(shelf=>allocation(shelf.id).some(qty=>qty>0)).sort(shelfOrder);
+    state.stop=0;
+    closeTicket();
+    tell('All three tickets loaded. Follow the scanner to the first aisle.');
+  }else tell('Order #'+order.number+' loaded on the '+slotNames[index].toLowerCase()+' shelf.');
+  renderTickets();
+  refresh();
+  if(ticket.open)get('ticket-lines').querySelector('button:enabled')?.focus();
 }
 function nextStop(){
   if(!activeStop())return;
+  if(state.carry){
+    tell('Put the bundle on a cart shelf before moving to the next stop.');
+    return;
+  }
   state.stop++;
   const next=activeStop();
-  tell(next?'Next stop: '+next.id+' in aisle '+next.row+'.':'Route finished. Return to Dispatch for the order check.');
+  tell(next?'Next stop · '+next.id+' in aisle '+next.row+'.':'Route finished. Return to Dispatch to check all three orders.');
   refresh();
 }
 function scanShelf(shelf){
-  if(!state.scanned){
-    tell('Scan the order barcode on your ticket first.');return;
+  if(!ordersReady()){
+    tell('Scan all three pick tickets first.');return;
   }
-  state.cart.set(shelf.id,inCart(shelf)+1);
+  if(state.carry){
+    tell('Put the bundle you’re holding on a cart shelf first.');return;
+  }
+  state.carry=shelf.id;
   beep([1150,1550]);
-  tell('Scanned '+shelf.id+'. '+inCart(shelf)+' in the cart.');
+  tell('Holding '+shelf.id+'. Choose a cart shelf.');
   refresh();
+}
+function useCartShelf(index){
+  if(!ordersReady())return;
+  if(state.carry){
+    const order=state.orders[index],id=state.carry;
+    order.stock.set(id,(order.stock.get(id)??0)+1);
+    state.carry=null;
+    beep([790]);
+    tell(id+' placed on the '+slotNames[index].toLowerCase()+' shelf for order #'+order.number+'.');
+    refresh();
+  }else openCartShelf(index);
+}
+function openCartShelf(index){
+  if(cartDialog.open||ticket.open||audit.open)return;
+  clearInput();
+  const order=state.orders[index];
+  get('cart-title').textContent=slotNames[index]+' shelf · Order #'+order.number;
+  const contents=get('cart-stock');contents.replaceChildren();
+  const stock=[...order.stock].sort(([a],[b])=>a.localeCompare(b));
+  if(!stock.length)contents.append(make('p','This shelf is empty.'));
+  for(const [id,qty] of stock){
+    const row=make('div','','stock-row'),lift=make('button','Lift one','paper-button');
+    lift.type='button';lift.setAttribute('aria-label','Lift one '+id);
+    lift.addEventListener('click',()=>{
+      const remaining=order.stock.get(id)-1;
+      if(remaining)order.stock.set(id,remaining);
+      else order.stock.delete(id);
+      state.carry=id;
+      cartDialog.close();
+      tell('Holding '+id+'. Choose a cart shelf or return it to its rack.');
+      refresh();
+    });
+    row.append(make('span',id+' × '+qty),lift);
+    contents.append(row);
+  }
+  cartDialog.showModal();
 }
 function returnBundle(){
   const shelf=shelfAhead();
-  if(!state.scanned||!shelf||!inCart(shelf))return;
-  const remaining=inCart(shelf)-1;
-  if(remaining)state.cart.set(shelf.id,remaining);
-  else state.cart.delete(shelf.id);
-  beep([740,490]);tell('Returned one '+shelf.id+' bundle. '+remaining+' in the cart.');
+  if(!state.carry)return;
+  if(shelf?.id!==state.carry){
+    tell('Face the '+state.carry+' rack label to return this bundle.');return;
+  }
+  const id=state.carry;
+  state.carry=null;
+  beep([740,490]);tell('Returned one '+id+' bundle to the rack.');
   refresh();
 }
-function checkOrder(){
-  const mismatches=shelves.filter(shelf=>inCart(shelf)!==quantityFor(shelf)).sort(shelfOrder);
-  if(!mismatches.length){
-    state.shipped++;beep([620,830,1040]);newTicket();
-    tell('Order verified and shipped. Your next pick ticket is on the cart.');
+function checkOrders(){
+  if(!ordersReady()||audit.open)return;
+  if(state.carry){
+    tell('Put the bundle on a cart shelf before checking the orders.');
     return;
   }
-  const rows=get('audit-rows');
-  rows.replaceChildren();
-  for(const shelf of mismatches){
-    const expected=quantityFor(shelf),actual=inCart(shelf),difference=actual-expected;
-    const row=make('tr');
-    for(const text of [shelf.id,expected,actual,Math.abs(difference)+(difference<0?' short':' over')]){
-      const cell=make('td');cell.textContent=text;row.append(cell);
+  const results=state.orders.map(order=>shelves.filter(shelf=>
+    (order.stock.get(shelf.id)??0)!==(order.expected.get(shelf.id)??0)).sort(shelfOrder));
+  const mismatches=new Set(results.flat());
+  state.verified=mismatches.size===0;
+  get('audit-title').textContent=state.verified?'All three orders verified':'Dispatch found a mismatch';
+  audit.classList.toggle('verified',state.verified);
+  get('audit-summary').textContent=state.verified
+    ?'Dispatch accepted all three orders. Three new tickets are ready.'
+    :'Check each cart shelf against its order. Lift a bundle from a cart shelf to move it or return it to the rack.';
+  get('audit-close').textContent=state.verified?'Take the next three tickets':'Correct picks';
+  const report=get('audit-orders');report.replaceChildren();
+  results.forEach((items,index)=>{
+    const order=state.orders[index];
+    const section=make('section','','audit-order');section.style.setProperty('--slot-color',slotColors[index]);
+    const heading=make('h3',slotNames[index]+' shelf · Order #'+order.number);
+    const verdict=make('span',items.length?'Needs correction':'Verified',items.length?'verdict mismatch':'verdict');
+    heading.append(verdict);section.append(heading);
+    if(items.length){
+      const table=make('table'),header=table.createTHead().insertRow();
+      for(const column of ['Item','Expected','On shelf','Difference']){
+        const th=make('th',column);th.scope='col';header.append(th);
+      }
+      const body=table.createTBody();
+      for(const shelf of items){
+        const expected=order.expected.get(shelf.id)??0,actual=order.stock.get(shelf.id)??0;
+        const difference=actual-expected,row=body.insertRow();
+        for(const value of [shelf.id,expected,actual,Math.abs(difference)+(difference<0?' short':' over')]){
+          row.insertCell().textContent=value;
+        }
+      }
+      section.append(table);
     }
-    rows.append(row);
+    report.append(section);
+  });
+  if(state.verified){
+    state.shipped+=state.orders.length;
+    beep([620,830,1040]);
+  }else{
+    state.route=[...mismatches].sort(shelfOrder);state.stop=0;
+    beep([430,300]);
   }
-  get('audit-summary').textContent='Order #'+orderNumber()+' is still on the cart. Bring the counts below into balance and return to Dispatch.';
-  state.route=mismatches;state.stop=0;
-  refresh();
-  clearInput();beep([430,300]);audit.showModal();
-  tell('Dispatch found quantity differences. Scan missing bundles or return extras at their shelves.');
+  clearInput();refresh();audit.showModal();
+  tell(state.verified?'All three orders shipped.':'Review the differences for each shelf.');
 }
 function interact(){
-  if(!state.scanned){openTicket();return;}
-  if(atDispatch()){checkOrder();return;}
+  if(!ordersReady()){openTicket();return;}
+  if(atDispatch()){checkOrders();return;}
   const shelf=shelfAhead();
   if(shelf)scanShelf(shelf);
   else tell('Walk up to an electronic shelf label and face its barcode to scan it.');
@@ -697,22 +873,62 @@ function interact(){
 get('interact').addEventListener('click',interact);
 get('next-stop').addEventListener('click',nextStop);
 get('return-bundle').addEventListener('click',returnBundle);
+get('cart-close').addEventListener('click',()=>cartDialog.close());
 get('audit-close').addEventListener('click',()=>audit.close());
-audit.addEventListener('close',()=>{clearInput();view.focus({preventScroll:true});});
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
+cartDialog.addEventListener('close',()=>{clearInput();view.focus({preventScroll:true});});
+audit.addEventListener('close',()=>{
+  clearInput();
+  if(state.verified){
+    newBatch();
+    tell('Three new tickets are on the cart. Scan them to start the next batch.');
+    openTicket();
+  }else view.focus({preventScroll:true});
+});
+const shelfButtons=[...document.querySelectorAll('[data-cart-shelf]')];
+shelfButtons.forEach((button,index)=>{
+  button.style.setProperty('--slot-color',slotColors[index]);
+  button.addEventListener('click',()=>useCartShelf(index));
+});
+
 function refresh(){
   get('shipped').textContent=state.shipped;
-  const total=totalPicked(),shelf=activeStop(),scanButton=get('scan-order');
-  get('cart-count').textContent=total;
-  load.children.forEach((bundle,i)=>{bundle.visible=i<total;});
-  get('ticket-progress').textContent=state.scanned?'Loaded':'';
-  scanButton.disabled=state.scanned;
+  get('cart-count').textContent=state.orders.reduce((sum,order)=>sum+sumStock(order),0);
+  const ready=ordersReady(),shelf=activeStop(),holding=state.carry;
+  get('held-stock').hidden=!holding;
+  get('held-stock').textContent=holding?'Holding '+holding+' · Choose a shelf':'';
+  heldStock.visible=Boolean(holding);
   get('next-stop').hidden=!shelf;
-  get('scan-readout').textContent=shelf?
-    shelf.id+', aisle '+shelf.row+', need '+quantityFor(shelf)+', '+inCart(shelf)+' in cart':
-    state.scanned?'Return to Dispatch':'Ready to scan order';
-  ticketPaper.update();scanScreen.update();
+  get('next-stop').disabled=Boolean(holding);
+  for(const [index,order] of state.orders.entries()){
+    const tally=sumStock(order),button=shelfButtons[index];
+    button.disabled=!ready;
+    button.dataset.placing=String(Boolean(holding));
+    button.querySelector('.slot-order').textContent='#'+order.number;
+    button.querySelector('.slot-count').textContent=tally+' in cart';
+    button.setAttribute('aria-label',(holding?'Place '+holding+' on ':'Open ')+slotNames[index].toLowerCase()+' shelf, order '+order.number);
+    loadModels[index].forEach((bundle,cell)=>{bundle.visible=cell<tally;});
+  }
+  const scannerSummary=get('scanner-summary'),splits=get('scanner-splits');
+  get('scanner-item').textContent=shelf?shelf.id:ready?'Return to Dispatch':'Scan pick tickets';
+  get('scanner-aisle').textContent=shelf?'Aisle '+shelf.row:'';
+  get('scanner-aisle').hidden=!shelf;
+  splits.hidden=!shelf;
+  if(shelf){
+    const quantities=allocation(shelf.id);
+    scannerSummary.textContent=quantities.reduce((sum,qty)=>sum+qty,0)+' total · Stop '+(state.stop+1)+' / '+state.route.length;
+    splits.replaceChildren(...state.orders.map((order,index)=>{
+      const slot=make('div','','scan-split');
+      slot.style.setProperty('--slot-color',slotColors[index]);
+      slot.append(make('span',slotNames[index]+' #'+order.number),make('strong',String(quantities[index])));
+      return slot;
+    }));
+  }else{
+    scannerSummary.textContent=ready?'Check all three orders':scannedCount()+' / 3 tickets loaded';
+    splits.replaceChildren();
+  }
+  ticketPaper.update();scanScreen.update();cartLabels.forEach(label=>label.update());
 }
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let lastFrame=null,bob=0,lastLocation='',lastAction='';
 function frame(now){
   const dt=Math.min((now-(lastFrame??now))/1000,.05);lastFrame=now;
@@ -723,7 +939,7 @@ function frame(now){
   camera.rotation.set(state.pitch,state.yaw,0,'YXZ');
   const scale=clamp(camera.aspect/.81,.65,1);
   rig.scale.setScalar(scale);
-  rig.position.set(0,-.71+bounce,-1.48);
+  rig.position.set(0,-.42+bounce,-1.74);
   // The rack endcaps hide the LED from the cross-aisle. Reveal it on entry.
   for(const shelf of shelves){
     const lit=aisle?.row===shelf.row&&activeStop()===shelf&&(motion.matches||now%760<445);
@@ -732,15 +948,15 @@ function frame(now){
   }
   const location=aisle?'AISLE '+aisle.row:atDock?'DISPATCH':'MAIN WALKWAY';
   if(location!==lastLocation){lastLocation=location;get('place').textContent=location;}
-  const action=state.scanned?(atDock?'check':near?'scan':''):'';
+  const action=ordersReady()&&!state.carry?(atDock?'check':near?'scan':''):'';
   const returnButton=get('return-bundle');
-  const hideReturn=!state.scanned||!near||!inCart(near);
+  const hideReturn=!state.carry||near?.id!==state.carry;
   if(returnButton.hidden!==hideReturn)returnButton.hidden=hideReturn;
   if(action!==lastAction){
     lastAction=action;
     const button=get('interact'),prompt=get('prompt');
     button.disabled=!action;prompt.hidden=!action;
-    if(action==='check'){button.firstChild.textContent='Check order ';prompt.textContent='E · Check order';}
+    if(action==='check'){button.firstChild.textContent='Check orders ';prompt.textContent='E · Check orders';}
     else{button.firstChild.textContent='Scan shelf ';prompt.textContent='E · Scan shelf';}
   }
   renderer.clear();
@@ -749,7 +965,8 @@ function frame(now){
   renderer.render(rigScene,rigCamera);
   requestAnimationFrame(frame);
 }
-newTicket();
+newBatch();
+openTicket();
 requestAnimationFrame(frame);
 }
 </script>
