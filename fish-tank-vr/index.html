@@ -6,7 +6,7 @@
   <meta name="description" content="A head-tracked, three-dimensional aquarium. Lean around the fish and peek behind a sunken ship.">
   <meta name="color-scheme" content="dark">
   <title>Fishtank VR</title>
-  <link rel="stylesheet" href="./tank.css">
+  <link rel="stylesheet" href="./tank.css?v=2">
 </head>
 <body>
   <main class="aquarium" id="aquarium">
@@ -20,11 +20,15 @@
 
     <section class="tank" id="tank" tabindex="0" aria-label="Three-dimensional shipwreck aquarium" aria-describedby="instructions">
       <p class="tank-message" id="tank-message" role="status">Opening the aquarium…</p>
+      <figure class="camera-preview" id="camera-preview" aria-label="Live camera preview" hidden>
+        <video id="webcam" playsinline muted aria-hidden="true"></video>
+        <figcaption>Camera</figcaption>
+      </figure>
     </section>
 
     <div class="controls">
       <div class="actions" aria-label="Aquarium controls">
-        <button class="primary" id="camera" type="button" disabled>
+        <button class="primary" id="camera" type="button" aria-controls="camera-preview" disabled>
           <span class="camera-icon" aria-hidden="true"></span><span id="camera-label">Enable camera</span>
         </button>
         <button class="secondary" id="center" type="button" aria-keyshortcuts="R" disabled>Recenter</button>
@@ -36,7 +40,6 @@
       </div>
     </div>
     <p class="privacy" id="privacy">Camera tracking happens in your browser. Video stays on your device.</p>
-    <video id="webcam" playsinline muted aria-hidden="true" hidden></video>
     <noscript><p>This aquarium needs JavaScript and WebGL.</p></noscript>
   </main>
   <script>
@@ -45,6 +48,6 @@
         'Open this aquarium from GitHub Pages or serve the folder on localhost to use its 3D and camera files.';
     }
   </script>
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="./main.js?v=2"></script>
 </body>
 </html>

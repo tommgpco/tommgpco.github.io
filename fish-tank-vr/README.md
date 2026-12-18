@@ -8,9 +8,9 @@ To try it locally, run the following from the directory containing `fish-tank-vr
 python -m http.server 8000
 ```
 
-Choose **Enable camera**, grant browser permission, and start with your face centered on the display. Lean left, right, up, down, or closer to the glass. Press **R** or choose **Recenter** after changing your seating position. Try leaning right to uncover the chest tucked behind the left rock.
+Choose **Enable camera**, grant browser permission, and use the live preview in the lower-right corner of the glass to center your face. Lean left, right, up, down, or closer to the glass. Press **R** or choose **Recenter** after changing your seating position. Try leaning right to uncover the chest tucked behind the left rock.
 
-Drag the glass, or hold the arrow keys, to move the viewpoint with the camera off. **Pause** freezes the fish and water while you inspect the tank. **Full screen** maximizes the glass. Camera frames are processed on the device.
+Drag the glass, or hold the arrow keys, to move the viewpoint with the camera off. The fish swim past the glass and around the wreck, and the smaller chromis travel in a school. **Pause** freezes the fish and water while you inspect the tank. With a reduced-motion preference, choose **Resume** to start swimming. **Full screen** maximizes the glass. Camera frames are processed on the device.
 
 The fixed-screen perspective was inspired by [ElstonWorks’ head-tracking demo](https://www.youtube.com/shorts/zj_pvfk1wuY).
 

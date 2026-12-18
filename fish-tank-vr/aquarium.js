@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
 import { randomGenerator } from './materials.js';
-import { addFish } from './fish.js';
+import { addFish } from './fish.js?v=2';
 import { addReef, floorHeight } from './reef.js';
 import { addWreck, addTreasure } from './wreck.js';
 

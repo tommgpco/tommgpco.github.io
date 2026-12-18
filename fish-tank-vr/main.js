@@ -1,9 +1,10 @@
-import { openAquarium } from './aquarium.js';
+import { openAquarium } from './aquarium.js?v=2';
 import { HeadTracking } from './head-tracking.js';
 
 const get=id=>document.getElementById(id);
 const tank=get('tank');
 const cameraButton=get('camera');
+const cameraPreview=get('camera-preview');
 const pauseButton=get('pause');
 const fullscreenButton=get('fullscreen');
 const tracker=new HeadTracking(get('webcam'),(state,message)=>{
@@ -15,6 +16,7 @@ const tracker=new HeadTracking(get('webcam'),(state,message)=>{
   get('instructions').textContent=message;
   cameraButton.setAttribute('aria-pressed',String(tracker.enabled));
   get('camera-label').textContent=tracker.starting?'Cancel camera':tracker.enabled?'Disable camera':'Enable camera';
+  cameraPreview.hidden=!tracker.stream;
   tank.dataset.tracking=String(tracker.enabled);
 });
 
@@ -118,9 +120,10 @@ function run(){
   get('tank-message').hidden=true;
   let last=performance.now(),time=0;
   function frame(now){
-    const dt=Math.min((now-last)/1000,.085);
+    const elapsed=Math.max(0,(now-last)/1000);
+    const dt=Math.min(elapsed,.085);
     last=now;
-    if(!paused)time+=dt;
+    if(!paused)time+=Math.min(elapsed,.25);
     manual.x=bounded(manual.x+(Number(heldKeys.has('ArrowRight'))-Number(heldKeys.has('ArrowLeft')))*dt*4.5,-3.38,3.38);
     manual.y=bounded(manual.y+(Number(heldKeys.has('ArrowUp'))-Number(heldKeys.has('ArrowDown')))*dt*2.7,-1.50,1.65);
     const target=tracker.enabled?tracker.update(now):manual;

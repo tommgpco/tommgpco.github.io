@@ -202,6 +202,10 @@ function fishKit(kind, species) {
   };
 }
 
+function swimRoute(points) {
+  return new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)), true);
+}
+
 export function addFish(scene, clock) {
   const kits = Object.fromEntries(Object.entries(types).map(([name, species]) => [name, fishKit(name, species)]));
   const fish = [];
@@ -210,9 +214,10 @@ export function addFish(scene, clock) {
   const gleam = new THREE.MeshBasicMaterial({ color: '#def7e8' });
   const sphere = new THREE.SphereGeometry(1, 16, 12);
 
-  function swimmer(kind, scale, home, span, rate, phase) {
+  function swimmer(kind, scale, route, speed, start, lift = 0, spacing = 0) {
     const species = types[kind], kit = kits[kind];
     const group = new THREE.Group();
+    const phase = start * Math.PI * 2;
     const movement = { kind:'fish', speed: species.swim, phase };
     const body = waterMaterial(clock, { map:kit.skin, roughness:.47, metalness:.13 }, movement);
     const fins = waterMaterial(clock, { map:kit.fins, roughness:.73, side:THREE.DoubleSide }, movement);
@@ -238,34 +243,61 @@ export function addFish(scene, clock) {
     }
     group.scale.setScalar(scale);
     scene.add(group);
-    fish.push({ group, pectorals, home, span, rate, phase });
+    fish.push({ group, pectorals, route, rate: speed / route.getLength(), start, lift, spacing, phase });
   }
 
-  swimmer('tang', .80, [.4,3.27,-3.9], [4.25,.49,1.66], .29, .32);
-  swimmer('tang', .60, [1.7,3.8,-8.1], [4.25,.48,1.40], -.19, 1.73);
-  swimmer('butterfly', .70, [1.23,2.23,-3.6], [3.08,.45,.98], .24, 2.08);
-  swimmer('butterfly', .57, [-2.48,2.48,-7.3], [3.39,.41,.8], .22, 3.15);
-  swimmer('clown', .49, [-2.97,1.78,-2.06], [1.54,.28,.68], -.39, 3.91);
-  swimmer('clown', .39, [-2.8,1.45,-2.47], [1.32,.35,.69], -.43, 4.72);
-  swimmer('clown', .47, [2.72,2.62,-4.66], [2.2,.36,.64], .32, 1.22);
+  const glassPass = swimRoute([
+    [-4.55, 2.65, -3.35], [-2.55, 2.9, -1.42], [.42, 3.18, -1.03], [3.86, 2.74, -1.58],
+    [4.8, 2.64, -3.48], [2.8, 3.38, -4.65], [-.65, 3.65, -5.35], [-3.65, 3.38, -5.18]
+  ]);
+  const wreckLoop = swimRoute([
+    [-3.18, 3.64, -5.14], [-4.13, 3.81, -6.92], [-2.62, 3.85, -8.96], [1.0, 3.55, -9.78],
+    [3.44, 3.69, -8.65], [3.7, 3.75, -6.10], [1.34, 3.83, -5.3], [-1.2, 3.8, -4.85]
+  ]);
+  const sandPass = swimRoute([
+    [-2.36, 1.76, -3.48], [-1.75, 1.85, -1.66], [.98, 2.14, -1.54], [3.16, 1.94, -2.61],
+    [2.58, 2.15, -4.68], [.02, 1.83, -5.36], [-1.85, 1.70, -4.77]
+  ]);
+  const leftCoral = swimRoute([
+    [-3.7, 1.84, -1.93], [-2.65, 2.08, -1.36], [-1.9, 1.96, -2.06],
+    [-2.28, 1.85, -3.12], [-3.21, 2.04, -3.31], [-3.82, 2.00, -2.62]
+  ]);
+  const rightCoral = swimRoute([
+    [2.55, 1.72, -2.18], [3.51, 1.94, -1.99], [4.09, 2.20, -3.18],
+    [3.29, 2.11, -4.15], [2.10, 1.83, -3.36]
+  ]);
 
+  swimmer('tang', .80, glassPass, 2.18, .14);
+  swimmer('tang', .60, wreckLoop, 1.67, .74);
+  swimmer('butterfly', .70, sandPass, 1.75, .27);
+  swimmer('butterfly', .57, wreckLoop, 1.67, .29, -.15, .20);
+  swimmer('clown', .49, leftCoral, 1.45, .15);
+  swimmer('clown', .39, leftCoral, 1.45, .61, -.16);
+  swimmer('clown', .47, rightCoral, 1.55, .36);
+
+  const schoolLoop = swimRoute([
+    [-4.13, 4.32, -5.18], [-2.45, 4.22, -3.33], [.72, 4.03, -2.50], [3.94, 3.87, -3.22],
+    [4.75, 4.12, -5.45], [2.33, 4.32, -7.45], [-.94, 4.38, -7.95], [-3.73, 4.15, -7.0]
+  ]);
   const random = randomGenerator(5517);
   for (let i = 0; i < 12; i++) {
     const column = i % 4, row = Math.floor(i / 4);
-    swimmer('chromis', .25 + random() * .108,
-      [-.85 + (column-1.5)*.43,3.89 + (row-1)*.29,-7.0 + (row-1)*.43],
-      [4.5 + random()*.46,.38 + random()*.22,1.35 + row*.17],
-      .27, 4.31 + column*.15 + row*.16);
+    swimmer('chromis', .25 + random() * .10, schoolLoop, 2.02,
+      .19 + column * .024 + row * .011 + random() * .008,
+      (row - 1) * .29 + (random() - .5) * .10, (row - 1) * .33);
   }
 
+  const heading = new THREE.Vector3();
   return time => {
-    for (const { group, pectorals, home, span, rate, phase } of fish) {
-      const t = time * rate + phase, flutter = Math.sin(1.73*t+phase);
-      const x = span[0] * Math.sin(t), z = span[2] * Math.cos(t);
-      group.position.set(home[0]+x, home[1]+span[1]*flutter, home[2]+z);
-      const dx = span[0] * Math.cos(t) * rate, dz = -span[2] * Math.sin(t) * rate;
-      const dy = span[1] * Math.cos(1.73*t+phase) * 1.73 * rate;
-      group.rotation.set(.064*Math.sin(t*4.2), Math.atan2(-dz,dx), Math.atan2(dy,Math.hypot(dx,dz)), 'YXZ');
+    for (const { group, pectorals, route, rate, start, lift, spacing, phase } of fish) {
+      const progress = (start + time * rate) % 1;
+      route.getPointAt(progress, group.position);
+      route.getTangentAt(progress, heading);
+      group.position.x += heading.z * spacing;
+      group.position.y += lift + .065 * Math.sin(time * 1.9 + phase);
+      group.position.z -= heading.x * spacing;
+      group.rotation.set(.083 * Math.sin(time * 1.7 + phase),
+        Math.atan2(-heading.z, heading.x), Math.atan2(heading.y, Math.hypot(heading.x, heading.z)), 'YXZ');
       const flap = .24 * Math.sin(time * 9.2 + phase);
       pectorals[0].rotation.y = flap;
       pectorals[1].rotation.y = -flap;
