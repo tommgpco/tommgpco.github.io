@@ -1,0 +1,101 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #081511;
+  color: #f0f7ef;
+  --subtle: #a7c5bd;
+  --line: #3b6660;
+  --mint: #baf5d6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 52% -21%, #21514d 0%, #0e2525 50%, #071416 91%);
+}
+button { font-family: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: .42; }
+button:focus-visible, .tank:focus-visible { outline: 3px solid #fff5c6; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.aquarium {
+  width: min(100%, 1450px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 36px) clamp(15px, 4vw, 55px) 15px;
+}
+.heading, .controls { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.heading { align-items: flex-end; margin-bottom: 19px; }
+h1 { margin: 0; font-size: clamp(2.15rem, 5vw, 4.1rem); font-weight: 690; line-height: .99; letter-spacing: -.058em; }
+.heading p { margin: 10px 0 1px; color: var(--subtle); font-size: clamp(.95rem, 1.5vw, 1.08rem); }
+.secondary, .primary {
+  min-height: 43px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #15322f;
+  color: #edf8ef;
+  font-size: .93rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.secondary:not(:disabled):hover { background: #23433e; border-color: #84b3a6; }
+.primary { display: inline-flex; align-items: center; gap: 10px; background: var(--mint); color: #0e2a20; border-color: #d6f8e7; }
+.primary:not(:disabled):hover { background: #dbffeb; }
+.primary[aria-pressed="true"] { background: #23413a; border-color: #6fb599; color: #f3fff5; }
+.camera-icon { position: relative; width: 17px; height: 13px; border: 1.5px solid currentColor; border-radius: 3px; }
+.camera-icon::after { content: ''; position: absolute; inset: 2px 4px; border: 1.5px solid currentColor; border-radius: 50%; }
+.tank {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(372px, calc(100dvh - 249px), 810px);
+  border: 1px solid #62857a;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 45% 5%, #308282, #103d4c 61%, #0a2530 96%);
+  box-shadow: 0 17px 50px #031013ac, 0 1px 0 #bacdc053 inset;
+  touch-action: none;
+  cursor: grab;
+}
+.tank[data-dragging="true"] { cursor: grabbing; }
+.tank[data-tracking="true"] { cursor: default; }
+.tank canvas { display: block; width: 100%; height: 100%; }
+.tank::after {
+  position: absolute;
+  pointer-events: none;
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 5px #a1f5e32e, inset 0 0 55px #001f2799;
+  background: radial-gradient(ellipse at 50% 44%, transparent 49%, #00161c60 100%);
+}
+.tank-message { position: absolute; z-index: 1; margin: 0; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 88%; color: #ebfcf9; text-align: center; }
+.controls { margin-top: 14px; }
+.actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.feedback { text-align: right; }
+.feedback p, .privacy { margin: 0; }
+.tracking-state { display: flex; justify-content: flex-end; align-items: center; gap: 7px; font-size: .9rem; font-weight: 680; }
+.tracking-state::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #8aafab; }
+.tracking-state[data-state="tracked"]::before { background: #9ffbc0; box-shadow: 0 0 11px #63d79dac; }
+.tracking-state[data-state="waiting"]::before, .tracking-state[data-state="loading"]::before { background: #f6d38d; }
+.tracking-state[data-state="error"]::before { background: #ffb49b; }
+#instructions { margin-top: 4px; color: var(--subtle); font-size: .91rem; }
+.privacy { color: #8daea7; font-size: .81rem; margin-top: 13px; }
+.aquarium:fullscreen { width: 100%; height: 100dvh; background: #091d20; padding: 12px; display: flex; flex-direction: column; }
+.aquarium:fullscreen .heading { margin-bottom: 9px; align-items: center; }
+.aquarium:fullscreen h1 { font-size: 1.32rem; letter-spacing: -.026em; }
+.aquarium:fullscreen .heading p, .aquarium:fullscreen .privacy { display: none; }
+.aquarium:fullscreen .tank { flex: 1 1 auto; min-height: 0; }
+.aquarium:fullscreen .controls { margin-top: 8px; }
+@media (max-width: 690px) {
+  .heading { align-items: flex-start; }
+  .heading p { max-width: 26ch; }
+  .heading, .controls { gap: 11px; }
+  .tank { height: clamp(300px, 55dvh, 570px); }
+  .controls { align-items: flex-start; flex-direction: column; }
+  .feedback { text-align: left; }
+  .tracking-state { justify-content: flex-start; }
+}
+@media (max-width: 380px) {
+  .fullscreen { padding-inline: 8px; min-height: 38px; }
+  .actions button { padding-inline: 9px; }
+}

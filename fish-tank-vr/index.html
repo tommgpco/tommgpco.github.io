@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A head-tracked, three-dimensional aquarium. Lean around the fish and peek behind a sunken ship.">
+  <meta name="color-scheme" content="dark">
+  <title>Fishtank VR</title>
+  <link rel="stylesheet" href="./tank.css">
+</head>
+<body>
+  <main class="aquarium" id="aquarium">
+    <header class="heading">
+      <div>
+        <h1>Fishtank VR</h1>
+        <p>Lean around the fish and explore a shipwreck through your screen.</p>
+      </div>
+      <button class="secondary fullscreen" id="fullscreen" type="button">Full screen</button>
+    </header>
+
+    <section class="tank" id="tank" tabindex="0" aria-label="Three-dimensional shipwreck aquarium" aria-describedby="instructions">
+      <p class="tank-message" id="tank-message" role="status">Opening the aquarium…</p>
+    </section>
+
+    <div class="controls">
+      <div class="actions" aria-label="Aquarium controls">
+        <button class="primary" id="camera" type="button" disabled>
+          <span class="camera-icon" aria-hidden="true"></span><span id="camera-label">Enable camera</span>
+        </button>
+        <button class="secondary" id="center" type="button" aria-keyshortcuts="R" disabled>Recenter</button>
+        <button class="secondary" id="pause" type="button" aria-pressed="false" aria-keyshortcuts="Space" disabled>Pause</button>
+      </div>
+      <div class="feedback">
+        <p class="tracking-state" id="tracking-state" data-state="off" role="status">Mouse or touch</p>
+        <p id="instructions">Drag the glass or use the arrow keys to peek around.</p>
+      </div>
+    </div>
+    <p class="privacy" id="privacy">Camera tracking happens in your browser. Video stays on your device.</p>
+    <video id="webcam" playsinline muted aria-hidden="true" hidden></video>
+    <noscript><p>This aquarium needs JavaScript and WebGL.</p></noscript>
+  </main>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('tank-message').textContent =
+        'Open this aquarium from GitHub Pages or serve the folder on localhost to use its 3D and camera files.';
+    }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
