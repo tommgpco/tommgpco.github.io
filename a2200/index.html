@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Operate a 3D HP PageWide Advantage 2200 roll-to-roll press. Set the job speed, watch the web, and recover after a tear.">
+  <meta name="color-scheme" content="dark">
+  <title>HP PageWide A2200 · Press Floor</title>
+  <link rel="stylesheet" href="./press.css?v=2">
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <div>
+        <h1>HP PageWide <span>A2200</span></h1>
+        <p>Roll-to-roll press simulator</p>
+      </div>
+      <div class="tools">
+        <button type="button" id="specs-button" class="secondary">Press specs</button>
+        <button type="button" id="sound" class="secondary" aria-pressed="false">Sound off</button>
+      </div>
+    </header>
+
+    <div class="workcell">
+      <section class="view">
+        <div class="model" id="model" tabindex="0" aria-label="3D view of the HP PageWide press" aria-describedby="orbit-help">
+          <p id="model-message" class="model-message" role="status">Loading the press…</p>
+        </div>
+        <div id="blast-flash" class="blast-flash" aria-hidden="true"></div>
+        <nav class="cameras" aria-label="Press views">
+          <button type="button" data-station="overview" aria-pressed="true">Overview</button>
+          <button type="button" data-station="unwinder" aria-pressed="false">Unwinder</button>
+          <button type="button" data-station="arch" aria-pressed="false">Print arch</button>
+          <button type="button" data-station="coater" aria-pressed="false">Coater</button>
+          <button type="button" data-station="rewinder" aria-pressed="false">Rewinder</button>
+          <button type="button" data-station="ink" aria-controls="ink-action" aria-pressed="false">Ink delivery</button>
+        </nav>
+        <div class="scene-footer">
+          <span id="orbit-help">Drag to orbit · Scroll or pinch to zoom</span>
+          <button type="button" class="view-button" id="reset-view">Reset view</button>
+        </div>
+      </section>
+
+      <section class="console" aria-label="Press controls" data-phase="ready">
+        <div class="console-header">
+          <h2>Press controls</h2>
+          <span class="phase" id="phase" role="status">Ready</span>
+        </div>
+
+        <div class="job">
+          <label for="job">Print job</label>
+          <div class="select-wrap"><select id="job"></select></div>
+          <p class="job-detail" id="job-detail"></p>
+        </div>
+
+        <div class="speed">
+          <div class="speed-heading">
+            <label for="speed">Set speed</label>
+            <div class="speed-number">
+              <input type="number" id="speed-number" inputmode="numeric" aria-label="Set speed in feet per minute">
+              <span>fpm</span>
+            </div>
+          </div>
+          <div class="speed-track" id="speed-track">
+            <input type="range" id="speed" aria-describedby="limit-label">
+          </div>
+          <div class="limit-row">
+            <span id="limit-label">Suggested limit <strong id="limit"></strong> fpm</span>
+            <button type="button" id="suggested" class="text-button">Use suggested</button>
+          </div>
+        </div>
+
+        <div class="readouts">
+          <div>
+            <span>Actual speed</span>
+            <strong><span id="actual">0</span> <small>fpm</small></strong>
+          </div>
+          <div>
+            <span>Web tension</span>
+            <strong><span id="tension">0</span><small>%</small></strong>
+            <progress id="tension-bar" aria-label="Web tension" max="100" value="0"></progress>
+          </div>
+        </div>
+
+        <div class="commands">
+          <button type="button" id="start" class="primary">Start press</button>
+          <button type="button" id="stop" class="secondary" disabled>Stop</button>
+        </div>
+        <p class="notice" id="notice" aria-live="polite">Set a speed and start the press.</p>
+
+        <section class="repair" id="repair-panel" aria-label="Web tear recovery" hidden>
+          <button type="button" id="repair" class="repair-button">Open web guard</button>
+        </section>
+
+        <section id="ink-action" class="ink-action" aria-labelledby="ink-title" hidden>
+          <h3 id="ink-title">Ink cabinet</h3>
+          <button id="agent" class="secondary" type="button">Pick up imaging agent</button>
+          <div id="held-actions" class="held-actions" hidden>
+            <button id="pour-agent" class="secondary" type="button">Pour into ink</button>
+            <button id="return-agent" class="text-button" type="button">Put back</button>
+          </div>
+        </section>
+
+        <div class="output">
+          <div class="output-heading">
+            <span>Good output</span>
+            <strong><span id="good">0</span> / <span id="target"></span> ft</strong>
+          </div>
+          <progress id="output-bar" aria-label="Good output" value="0"></progress>
+          <div class="totals">
+            <span>Waste <strong><span id="waste">0</span> ft</strong></span>
+            <span>Web tears <strong id="tears">0</strong></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="specs" aria-labelledby="specs-title">
+    <form method="dialog">
+      <div class="dialog-heading">
+        <h2 id="specs-title">HP PageWide Advantage 2200</h2>
+        <button type="submit" class="secondary">Close</button>
+      </div>
+    </form>
+    <p>The 3D line includes the print arch, Harris &amp; Bruno coater, and Tecnau Rewinder r50 shown in the shop-floor photos.</p>
+    <dl>
+      <div><dt>HP rated speed, mono and economy color</dt><dd>Up to 800 fpm</dd></div>
+      <div><dt>HP rated speed, high-coverage color</dt><dd>Up to 500 fpm</dd></div>
+      <div><dt>Web width</dt><dd>8–22 in</dd></div>
+      <div><dt>Printable width</dt><dd>Up to 20.5 in</dd></div>
+    </dl>
+    <p>The suggested limits and tear timing are game settings.</p>
+    <div class="references">
+      <a href="https://www.hp.com/us-en/commercial-industrial-printing/pagewide/a2200-hd-web-presses.html" target="_blank" rel="noreferrer">HP product photos</a>
+      <a href="https://pagewide.hp-blueprint.com/pdf/library/hp-pagewide-advantage-datasheet.pdf?v=3" target="_blank" rel="noreferrer">HP data sheet</a>
+    </div>
+  </dialog>
+
+  <script type="module" src="./main.js?v=3"></script>
+</body>
+</html>
